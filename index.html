@@ -1,0 +1,2612 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#6B21A8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>台灣防暴委員會：守護大作戰 (1993 懷舊街機致敬版)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --arcade-purple: #6b21a8;
+      --arcade-pink: #ec4899;
+      --arcade-yellow: #facc15;
+      --arcade-cyan: #06b6d4;
+      --arcade-red: #ef4444;
+      --arcade-green: #22c55e;
+      --comic-border: 4px solid #111827;
+      --comic-shadow: 5px 5px 0px #111827;
+      --comic-shadow-sm: 3px 3px 0px #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #1e1b4b;
+      background-image:
+        radial-gradient(#4c1d95 2px, transparent 2px),
+        radial-gradient(#312e81 2px, #1e1b4b 2px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      color: #111827;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-arcade {
+      font-family: 'Press Start 2P', 'Noto Sans TC', monospace;
+    }
+
+    /* 90年代漫畫網點與粗框風格 */
+    .comic-box {
+      border: var(--comic-border);
+      box-shadow: var(--comic-shadow);
+      border-radius: 14px;
+    }
+
+    .comic-box-sm {
+      border: 3px solid #111827;
+      box-shadow: var(--comic-shadow-sm);
+      border-radius: 10px;
+    }
+
+    .comic-btn {
+      border: 3px solid #111827;
+      box-shadow: 4px 4px 0px #111827;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+    }
+
+    .comic-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px #111827;
+    }
+
+    .comic-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .halftone-bg {
+      background-image: radial-gradient(rgba(17, 24, 39, 0.14) 1.5px, transparent 1.5px);
+      background-size: 10px 10px;
+    }
+
+    .halftone-purple {
+      background-color: #f3e8ff;
+      background-image: radial-gradient(rgba(107, 33, 168, 0.16) 1.5px, transparent 1.5px);
+      background-size: 12px 12px;
+    }
+
+    /* 街機標題立體字 */
+    .arcade-title {
+      text-shadow:
+        3px 3px 0px #111827,
+        -2px -2px 0px #111827,
+        2px -2px 0px #111827,
+        -2px 2px 0px #111827,
+        0px 6px 0px #9333ea;
+    }
+
+    /* CRT 掃描線微質感 */
+    .crt-overlay {
+      pointer-events: none;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.08) 50%
+      );
+      background-size: 100% 4px;
+    }
+
+    @keyframes blinkSlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.98); }
+    }
+
+    .animate-insert-coin {
+      animation: blinkSlow 1.3s infinite ease-in-out;
+    }
+
+    @keyframes bouncePawn {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.12); }
+    }
+
+    .pawn-active {
+      animation: bouncePawn 0.7s infinite ease-in-out;
+    }
+
+    @keyframes shakeHard {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-1deg); }
+      40% { transform: translateX(8px) rotate(1deg); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .animate-shake {
+      animation: shakeHard 0.4s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.85) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* 環狀大富翁棋盤專屬樣式：一屏自適應，絕不溢出或擠壓 */
+    .monopoly-board-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-rows: repeat(6, minmax(0, 1fr));
+      gap: clamp(3px, 0.8vw, 6px);
+      width: 100%;
+      max-width: min(94vw, calc(100dvh - 135px));
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+    }
+
+    .monopoly-tile {
+      border: 2.5px solid #111827;
+      border-radius: 8px;
+      background-color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    @media (min-width: 640px) {
+      .monopoly-tile {
+        border-width: 3px;
+        border-radius: 10px;
+      }
+    }
+
+    .monopoly-tile-active {
+      transform: scale(1.04);
+      z-index: 20;
+      box-shadow: 0 0 0 3px #facc15, 3px 3px 0px #111827;
+      background-color: #fef9c3 !important;
+    }
+
+    .tile-icon-responsive {
+      font-size: clamp(1.05rem, 2.8vw, 1.65rem);
+      line-height: 1.1;
+    }
+
+    .tile-label-responsive {
+      font-size: clamp(0.62rem, 1.8vw, 0.82rem);
+      font-weight: 900;
+      color: #111827;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 94%;
+      line-height: 1.15;
+    }
+
+    .player-token-badge {
+      position: absolute;
+      top: 5px;
+      right: 2px;
+      width: clamp(22px, 4.5vw, 32px);
+      height: clamp(22px, 4.5vw, 32px);
+      background-color: #facc15;
+      border: 2px solid #ffffff;
+      outline: 2px solid #111827;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(0.85rem, 2.4vw, 1.25rem);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .monopoly-center-arena {
+      grid-column: 2 / 6;
+      grid-row: 2 / 6;
+      border: 3px solid #111827;
+      border-radius: 14px;
+      box-shadow: inset 0 0 18px rgba(88, 28, 135, 0.25), 3px 3px 0px #111827;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: clamp(6px, 1.5vw, 14px);
+    }
+
+    .modal-scroll-safe {
+      max-height: 88dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    /* 問答畫面一屏免下滑緊湊排版 */
+    .quiz-one-screen {
+      max-height: calc(100dvh - 82px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .quiz-option-compact {
+      font-size: clamp(12px, 3vw, 15px);
+      line-height: 1.25;
+      padding: 7px 9px;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e5e7eb;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #6b21a8;
+      border-radius: 4px;
+      border: 2px solid #111827;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-start p-2 sm:p-4">
+
+  <!-- CRT 復古螢幕掃描線覆蓋層 -->
+  <div class="crt-overlay fixed inset-0 z-50"></div>
+
+  <!-- 頂部街機狀態機台列 -->
+  <header class="w-full max-w-4xl bg-gray-900 text-white comic-box px-3 py-2 sm:px-5 sm:py-3 mb-3 flex flex-wrap items-center justify-between gap-2 z-10">
+    <div class="flex items-center gap-2">
+      <span class="inline-block w-3 h-3 rounded-full bg-red-500 border border-white animate-pulse"></span>
+      <span class="font-arcade text-xs sm:text-sm text-yellow-400 tracking-wider">1UP</span>
+      <span id="hud-score" class="font-arcade text-sm sm:text-base text-white">000000</span>
+      <span id="hud-combo-badge" class="hidden bg-pink-500 text-white text-xs font-black px-2 py-0.5 rounded-full border border-white">
+        COMBO x<span id="hud-combo">0</span>
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- 紫絲帶防暴徽章標示 -->
+      <div class="hidden md:flex items-center gap-1 bg-purple-800 px-2.5 py-1 rounded-full border border-purple-400 text-xs font-bold">
+        <span>🎗️</span>
+        <span>紫絲帶零容忍防暴企劃</span>
+      </div>
+
+      <!-- 生命值 HP -->
+      <div id="hud-hp-container" class="flex items-center gap-1 bg-gray-800 px-2.5 py-1 rounded-lg border border-gray-600" title="守護愛心生命值">
+        <span class="text-xs text-gray-300 font-bold mr-1">HP</span>
+        <span id="hud-hp" class="text-sm sm:text-base tracking-tighter">❤️❤️❤️❤️❤️</span>
+      </div>
+
+      <!-- 知識手冊按鈕 -->
+      <button onclick="openManualModal()" class="comic-btn bg-cyan-400 hover:bg-cyan-300 text-gray-900 font-black text-xs sm:text-sm px-2.5 py-1.5 rounded-lg flex items-center gap-1">
+        <span>📖</span>
+        <span class="hidden sm:inline">防暴手冊</span>
+      </button>
+
+      <!-- 音效開關 -->
+      <button id="btn-sound" onclick="toggleSound()" class="comic-btn bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-black text-xs sm:text-sm px-2.5 py-1.5 rounded-lg" title="切換街機音效">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- 主遊戲舞台容器 -->
+  <main id="app-container" class="w-full max-w-4xl z-10 flex-1 flex flex-col">
+
+    <!-- ==================== 1. 街機主標題畫面 ==================== -->
+    <section id="screen-title" class="bg-amber-50 halftone-bg comic-box p-3 sm:p-6 flex flex-col items-center text-center relative overflow-hidden">
+      <!-- 頂部懷舊標籤 -->
+      <div class="w-full flex flex-wrap justify-between items-center gap-1.5 mb-2.5 text-[11px] sm:text-xs font-black">
+        <span class="bg-purple-700 text-white px-2.5 py-0.5 rounded-full border-2 border-gray-900">1993 經典街機《民國教育委員會》致敬</span>
+        <span class="bg-red-600 text-white px-2.5 py-0.5 rounded-full border-2 border-gray-900">保護專線 113 • 24H 免費諮詢</span>
+      </div>
+
+      <!-- 主視覺標題框 (手機直式緊湊化，確保首屏直接看到開始按鈕) -->
+      <div class="bg-gradient-to-br from-purple-700 via-fuchsia-600 to-pink-600 comic-box p-3.5 sm:p-6 w-full mb-3 sm:mb-5 relative">
+        <div class="inline-block bg-yellow-300 text-gray-900 font-black text-[11px] sm:text-xs px-2.5 py-0.5 rounded-md border-2 border-gray-900 mb-1 transform -rotate-1">
+          🎗️ 台灣防暴與性別平等教育特別版
+        </div>
+        <h1 class="text-2xl sm:text-5xl font-black text-yellow-300 arcade-title tracking-tight leading-tight my-1">
+          台灣防暴委員會
+        </h1>
+        <div class="inline-block bg-gray-900 text-cyan-300 font-black text-sm sm:text-xl px-4 py-1 rounded-xl border-2 border-yellow-300 mt-0.5 shadow-md">
+          ★ 守護大作戰 ★
+        </div>
+
+        <!-- 街機漫畫角色徽章列 -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 mt-3 sm:mt-4 max-w-md mx-auto">
+          <div class="bg-white comic-box-sm p-1.5 sm:p-2 flex flex-col items-center transform -rotate-2">
+            <div class="text-2xl sm:text-3xl">🧑‍🎓</div>
+            <span class="text-[11px] sm:text-xs font-black text-purple-800 bg-purple-100 px-1.5 py-0.5 rounded mt-0.5">校園守護隊</span>
+          </div>
+          <div class="bg-yellow-200 comic-box-sm p-1.5 sm:p-2 flex flex-col items-center transform scale-105 z-10">
+            <div class="text-2xl sm:text-3xl">🦸‍♀️</div>
+            <span class="text-[11px] sm:text-xs font-black text-red-700 bg-red-100 px-1.5 py-0.5 rounded mt-0.5">紫絲帶大使</span>
+          </div>
+          <div class="bg-white comic-box-sm p-1.5 sm:p-2 flex flex-col items-center transform rotate-2">
+            <div class="text-2xl sm:text-3xl">🏘️</div>
+            <span class="text-[11px] sm:text-xs font-black text-teal-800 bg-teal-100 px-1.5 py-0.5 rounded mt-0.5">社區防暴網</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 投幣閃爍提示 -->
+      <div class="mb-3 sm:mb-4">
+        <p class="font-arcade text-xs sm:text-base text-red-600 font-black animate-insert-coin tracking-wider">
+          INSERT COIN / 免費投幣開始挑戰
+        </p>
+        <p class="text-xs text-gray-700 font-bold mt-0.5">
+          環狀大富翁 × 限時四選一 × 圍觀路人報牌 × 反應小遊戲
+        </p>
+      </div>
+
+      <!-- 雙路線模式選擇卡片 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 w-full mb-3 sm:mb-5">
+        <!-- 模式一：校園守護模式 -->
+        <div class="bg-sky-100 comic-box p-3.5 sm:p-4 text-left flex flex-col justify-between hover:bg-sky-200 transition">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="bg-blue-600 text-white text-[11px] font-black px-2 py-0.5 rounded border-2 border-gray-900">STUDENT MODE</span>
+              <span class="text-xl">🎒</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-black text-gray-900">校園守護模式</h2>
+            <p class="text-[11px] font-bold text-blue-800 mb-1.5">國小 ➔ 國中 ➔ 高中 ➔ 大學畢業</p>
+            <p class="text-xs text-gray-700 leading-snug mb-2.5">
+              聚焦<span class="font-black text-blue-900">身體界線、數位五不四要、網路誘拐與約會暴力</span>，擊退「網路酸民」挑釁！
+            </p>
+          </div>
+          <button onclick="startGame('campus')" class="comic-btn w-full bg-blue-500 hover:bg-blue-400 text-white font-black text-sm sm:text-base py-2.5 rounded-xl flex items-center justify-center gap-1.5">
+            <span>🪙 投幣進入校園篇</span>
+          </button>
+        </div>
+
+        <!-- 模式二：社區防暴模式 -->
+        <div class="bg-rose-100 comic-box p-3.5 sm:p-4 text-left flex flex-col justify-between hover:bg-rose-200 transition">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="bg-rose-600 text-white text-[11px] font-black px-2 py-0.5 rounded border-2 border-gray-900">COMMUNITY MODE</span>
+              <span class="text-xl">🛡️</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-black text-gray-900">社區防暴模式</h2>
+            <p class="text-[11px] font-bold text-rose-800 mb-1.5">熱心鄰里 ➔ 巡守員 ➔ 規劃師 ➔ 金牌大使</p>
+            <p class="text-xs text-gray-700 leading-snug mb-2.5">
+              聚焦<span class="font-black text-rose-900">家暴防治法、跟騷法八大樣態、保護令與性侵採證</span>，擊退「家務事迷思魔人」！
+            </p>
+          </div>
+          <button onclick="startGame('community')" class="comic-btn w-full bg-rose-500 hover:bg-rose-400 text-white font-black text-sm sm:text-base py-2.5 rounded-xl flex items-center justify-center gap-1.5">
+            <span>🪙 投幣進入社區篇</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 底部功能列：防暴手冊與PWA安裝 -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 w-full pt-2 border-t-2 border-dashed border-gray-400">
+        <button onclick="openManualModal()" class="comic-btn bg-purple-600 hover:bg-purple-500 text-white font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1">
+          <span>📚</span>
+          <span>防暴知識與求助資源手冊</span>
+        </button>
+        <button id="btn-pwa-install" onclick="triggerPwaInstall()" class="comic-btn bg-emerald-500 hover:bg-emerald-400 text-gray-900 font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1">
+          <span>📲</span>
+          <span>加入主畫面 (離線遊玩)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 環狀大富翁棋盤主畫面 ==================== -->
+    <section id="screen-board" class="hidden flex-col items-center w-full gap-2">
+      <!-- 頂部關卡狀態列 -->
+      <div class="w-full bg-amber-50 comic-box-sm px-3 py-1.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="stage-badge" class="bg-purple-800 text-yellow-300 font-arcade text-[10px] sm:text-xs px-2 py-1 rounded border border-gray-900 shrink-0">
+            STAGE 1/4
+          </span>
+          <h2 id="stage-title" class="text-xs sm:text-base font-black text-gray-900 truncate">
+            國小新生篇：認識身體紅綠燈
+          </h2>
+        </div>
+        <button onclick="confirmReturnTitle()" class="comic-btn bg-gray-200 hover:bg-gray-300 text-gray-900 font-black text-[11px] sm:text-xs px-2.5 py-1 rounded-lg shrink-0">
+          🏠 離開
+        </button>
+      </div>
+
+      <!-- 6x6 環狀大富翁外圈棋盤與中央街機舞台區 -->
+      <div id="monopoly-board" class="monopoly-board-grid">
+        <!-- 由 JS 動態生成 20 格環狀地產與中央舞台 -->
+      </div>
+    </section>
+
+    <!-- ==================== 3. 街機限時問答與「圍觀群眾報牌」一屏免下滑畫面 ==================== -->
+    <section id="screen-quiz" class="hidden quiz-one-screen pb-1">
+      <!-- 1. 題目頂部緊湊計時條與分類 -->
+      <div class="bg-gray-900 text-white comic-box-sm px-3 py-2 shrink-0">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="quiz-category-badge" class="bg-cyan-400 text-gray-900 font-black text-[11px] sm:text-xs px-2 py-0.5 rounded border border-white truncate">
+              數位安全
+            </span>
+            <span id="quiz-event-badge" class="hidden bg-red-600 text-white font-black text-[11px] sm:text-xs px-2 py-0.5 rounded border border-yellow-300 animate-pulse shrink-0">
+              ⚠️ 干擾對決 +1學分
+            </span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <span class="text-[10px] text-gray-300 font-bold">TIME</span>
+            <span id="quiz-timer-text" class="font-arcade text-sm sm:text-lg text-yellow-400">15</span>
+          </div>
+        </div>
+        <!-- 倒數計時進度條 -->
+        <div class="w-full h-2.5 bg-gray-700 rounded-full overflow-hidden border border-white">
+          <div id="quiz-timer-bar" class="h-full bg-gradient-to-r from-green-400 via-yellow-400 to-red-500 transition-all duration-200" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <!-- 2. 突發事件角色挑釁橫幅 (精簡單行設計，僅突發事件顯示) -->
+      <div id="quiz-villain-banner" class="hidden bg-red-100 comic-box-sm px-2.5 py-1.5 flex items-center gap-2 shrink-0 animate-pop">
+        <div id="villain-emoji" class="text-2xl bg-white px-1.5 py-0.5 rounded-lg border border-gray-900 shrink-0">😈</div>
+        <div class="min-w-0 flex-1">
+          <div id="villain-name" class="text-[10px] font-black text-red-700 leading-tight truncate">網路酸民突然跳出來！</div>
+          <div id="villain-quote" class="text-xs font-black text-gray-900 leading-tight line-clamp-1">「蒼蠅不叮無縫的蛋，一定是他自己愛拍才外流的啦！」</div>
+        </div>
+      </div>
+
+      <!-- 3. 題目主卡片 + 嵌入式緊湊圍觀報牌條 + 2x2 四選一按鈕 -->
+      <div id="quiz-main-card" class="bg-white comic-box p-2.5 sm:p-4 flex-1 flex flex-col justify-between min-h-0">
+        <!-- 題幹區 -->
+        <h3 id="quiz-question-text" class="text-sm sm:text-lg font-black text-gray-900 leading-snug mb-2">
+          題目載入中...
+        </h3>
+
+        <!-- 嵌入式「圍觀路人報牌雙欄氣泡條」(直接置於題幹與選項之間，免下滑即可同時看清提示與選項！) -->
+        <div id="spectator-ticker-box" class="bg-amber-100 halftone-bg border-2 border-gray-900 rounded-xl p-1.5 sm:p-2 mb-2 shrink-0">
+          <div class="flex items-center justify-between mb-1 px-0.5">
+            <span class="bg-gray-900 text-yellow-300 text-[10px] font-black px-1.5 py-0.5 rounded">🗣️ 圍觀報牌（小心誤導）</span>
+            <button type="button" onclick="cycleSpectatorTips()" class="text-[10px] font-black text-purple-800 underline hover:text-purple-600">
+              🔄 換路人喊話
+            </button>
+          </div>
+          <div id="spectators-container" class="grid grid-cols-2 gap-1.5 sm:gap-2">
+            <!-- 由 JS 緊湊並排生成 2 位圍觀路人提示 -->
+          </div>
+        </div>
+
+        <!-- 2x2 緊湊四選一選項網格 (手機與桌機皆並排，手指無需捲動直接點擊) -->
+        <div id="quiz-options-grid" class="grid grid-cols-2 gap-1.5 sm:gap-2.5 mt-auto">
+          <!-- 由 JS 動態生成 A, B, C, D 選項 -->
+        </div>
+      </div>
+
+      <!-- 4. 答題結果與詳盡防暴解析面板 (僅答題送出後展開，答題前不佔用空間) -->
+      <div id="quiz-explanation-panel" class="hidden comic-box p-2.5 sm:p-3.5 animate-pop shrink-0 max-h-[46dvh] overflow-y-auto overscroll-contain">
+        <div class="flex items-center gap-2 mb-1">
+          <span id="exp-result-icon" class="text-xl sm:text-2xl">⭕</span>
+          <h4 id="exp-result-title" class="text-sm sm:text-lg font-black leading-tight">答對了！漂亮的一擊！</h4>
+        </div>
+        <div class="bg-white/95 rounded-xl p-2 sm:p-2.5 border-2 border-gray-900 mb-2">
+          <div class="text-[10px] sm:text-[11px] font-black text-purple-800 mb-0.5">💡 【台灣防暴與法規解析】</div>
+          <p id="exp-detail-text" class="text-xs sm:text-sm text-gray-800 font-bold leading-snug"></p>
+          <div id="exp-resource-tag" class="mt-1 pt-1 border-t border-gray-300 text-[10px] sm:text-[11px] font-black text-red-700"></div>
+        </div>
+        <button onclick="finishQuestionAndReturnBoard()" class="comic-btn w-full bg-purple-700 hover:bg-purple-600 text-white font-black text-xs sm:text-base py-2 rounded-xl">
+          繼續前進 ➔
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 階段晉級反應小遊戲畫面 ==================== -->
+    <section id="screen-minigame" class="hidden bg-indigo-950 text-white comic-box p-4 sm:p-6 flex-col items-center text-center modal-scroll-safe">
+      <div class="bg-yellow-400 text-gray-900 font-black text-xs sm:text-sm px-4 py-1 rounded-full border-2 border-gray-900 mb-2">
+        ⚡ BONUS STAGE • 晉級反應試煉 ⚡
+      </div>
+      <h2 id="mg-title" class="text-2xl sm:text-3xl font-black text-yellow-300 mb-1">113 守護專線速撥挑戰</h2>
+      <p id="mg-instruction" class="text-xs sm:text-sm text-cyan-200 font-bold mb-4 max-w-xl">
+        在 12 秒內，從干擾雜訊中快速點擊正確的求助號碼「113」或「110」！點錯會扣分喔！
+      </p>
+
+      <!-- 小遊戲狀態列 -->
+      <div class="flex items-center justify-center gap-6 bg-gray-900 px-6 py-2 rounded-xl border-2 border-cyan-400 mb-4">
+        <div>
+          <span class="text-xs text-gray-400 block">剩餘時間</span>
+          <span id="mg-timer" class="font-arcade text-xl text-yellow-400">12</span>
+        </div>
+        <div class="h-8 w-0.5 bg-gray-700"></div>
+        <div>
+          <span class="text-xs text-gray-400 block">成功次數</span>
+          <span id="mg-hits" class="font-arcade text-xl text-green-400">0</span>
+        </div>
+      </div>
+
+      <!-- 小遊戲互動九宮格舞台 -->
+      <div id="mg-grid" class="grid grid-cols-3 gap-3 w-full max-w-md mb-4">
+        <!-- 由 JS 動態生成 9 個互動按鈕格 -->
+      </div>
+
+      <div id="mg-footer-msg" class="text-sm font-black text-pink-300">
+        準備好就點擊下方按鈕開始！
+      </div>
+      <button id="btn-start-mg" onclick="runMiniGameLoop()" class="comic-btn mt-3 bg-green-500 hover:bg-green-400 text-gray-900 font-black text-lg px-8 py-3 rounded-xl">
+        🔥 開始挑戰！
+      </button>
+    </section>
+
+    <!-- ==================== 5. 結算證書與錯題回顧畫面 ==================== -->
+    <section id="screen-result" class="hidden bg-amber-50 halftone-bg comic-box p-4 sm:p-6 flex-col items-center text-center modal-scroll-safe">
+      <div class="bg-purple-800 text-yellow-300 font-black text-xs sm:text-sm px-4 py-1 rounded-full border-2 border-gray-900 mb-2">
+        🏆 台灣防暴委員會 • 結算認證書
+      </div>
+      <h2 id="result-header-title" class="text-2xl sm:text-4xl font-black text-gray-900 mb-4">
+        恭喜完成守護大作戰！
+      </h2>
+
+      <!-- 街機評等大印章 -->
+      <div class="bg-white comic-box p-5 w-full max-w-lg mb-5 relative">
+        <div class="flex flex-col sm:flex-row items-center justify-around gap-4">
+          <div class="flex flex-col items-center">
+            <span class="text-xs font-black text-gray-500 mb-1">綜合防衛評等</span>
+            <div id="result-rank-letter" class="w-24 h-24 rounded-2xl bg-yellow-300 border-4 border-gray-900 flex items-center justify-center font-arcade text-5xl text-red-600 shadow-md transform -rotate-3">
+              S
+            </div>
+          </div>
+          <div class="text-left space-y-1.5">
+            <div id="result-rank-title" class="text-xl font-black text-purple-800">紫絲帶傳奇守護神</div>
+            <div class="text-sm font-bold text-gray-700">最終積分：<span id="result-score" class="text-red-600 font-black">0</span> 分</div>
+            <div class="text-sm font-bold text-gray-700">答對題數：<span id="result-correct" class="text-green-600 font-black">0</span> / <span id="result-total">0</span> 題</div>
+            <div class="text-sm font-bold text-gray-700">最高連擊：<span id="result-max-combo" class="text-pink-600 font-black">0</span> COMBO</div>
+          </div>
+        </div>
+        <p id="result-comment" class="mt-4 pt-3 border-t-2 border-dashed border-gray-300 text-xs sm:text-sm font-bold text-gray-800">
+          你具備極為敏銳的暴力辨識力與法律常識，是台灣社會最堅強的守護力量！
+        </p>
+      </div>
+
+      <!-- 錯題與重點題目複習區 -->
+      <div class="w-full text-left mb-5">
+        <h3 class="text-base sm:text-lg font-black text-gray-900 mb-2 flex items-center gap-1.5">
+          <span>📝</span>
+          <span>本次作答紀錄與防暴知識複習</span>
+        </h3>
+        <div id="result-review-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+          <!-- 由 JS 生成作答回顧卡片 -->
+        </div>
+      </div>
+
+      <!-- 底部操作按鈕 -->
+      <div class="flex flex-wrap justify-center gap-3 w-full">
+        <button onclick="returnToTitle()" class="comic-btn bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-black text-base px-6 py-3 rounded-xl">
+          🪙 投幣再玩一次
+        </button>
+        <button onclick="openManualModal()" class="comic-btn bg-purple-700 hover:bg-purple-600 text-white font-black text-base px-6 py-3 rounded-xl">
+          📖 查看完整求助專線
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 台灣防暴知識與求助資源手冊 Modal ==================== -->
+  <div id="modal-manual" class="hidden fixed inset-0 bg-black/75 z-40 flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-amber-50 comic-box w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden animate-pop">
+      <div class="bg-purple-800 text-white px-4 py-3 flex items-center justify-between border-b-4 border-gray-900 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🎗️</span>
+          <h3 class="font-black text-base sm:text-lg">台灣防暴知識與求助資源手冊</h3>
+        </div>
+        <button onclick="closeManualModal()" class="bg-red-500 hover:bg-red-400 text-white font-black px-3 py-1 rounded-lg border-2 border-gray-900 text-sm">
+          ✕ 關閉
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-sm text-gray-800 leading-relaxed">
+        <!-- 遊戲晉級規則說明卡 -->
+        <div class="bg-yellow-100 comic-box-sm p-3.5">
+          <h4 class="font-black text-amber-900 text-base mb-1.5">🎮 遊戲晉級與學分規則</h4>
+          <p class="text-xs sm:text-sm font-bold text-gray-800">
+            • 擲骰順時針繞行環狀大富翁棋盤，每答對一題（含一般題與突發干擾對決）皆可獲得 <span class="text-red-700 font-black">+1 學分</span>（連擊與突發對決另有高額積分獎勵）。<br>
+            • 每一階段集滿 <span class="text-purple-800 font-black">10 學分</span> 即可參加階段晉級考與反應小遊戲，通關全部四大階段！
+          </p>
+        </div>
+
+        <!-- 緊急求助專線卡 -->
+        <div class="bg-red-100 comic-box-sm p-3.5">
+          <h4 class="font-black text-red-800 text-base mb-2">🚨 台灣 24 小時緊急與諮詢專線</h4>
+          <ul class="space-y-1.5 font-bold">
+            <li>• <span class="text-red-700 font-black">113 保護專線</span>：24小時免付費、提供國語/台語/客語/原住民族語及多國語言（英、越、印、泰、柬）諮詢與通報（手機、市話皆可直撥，無通話紀錄）。</li>
+            <li>• <span class="text-red-700 font-black">110 報案專線</span>：遭遇立即人身安全威脅、正在發生家庭暴力或性侵害時，請立即撥打 110 請求警方到場制止與協助聲請緊急保護令。</li>
+            <li>• <span class="text-purple-800 font-black">性影像處理中心 (02-6605-7373)</span>：衛生福利部設立，協助私密影像外流下架、諮詢與法律協助。</li>
+            <li>• <span class="text-blue-800 font-black">iWIN 網路內容防護機構 (02-2577-5118)</span>：兒少網路不當內容與網路霸凌申訴。</li>
+            <li>• <span class="text-teal-800 font-black">男性關懷專線 (0800-013-999)</span>：提供男性面對家庭困擾與情緒壓力之傾聽與諮詢。</li>
+          </ul>
+        </div>
+
+        <!-- 數位性別暴力五不四要 -->
+        <div class="bg-sky-100 comic-box-sm p-3.5">
+          <h4 class="font-black text-sky-900 text-base mb-2">📱 數位性別暴力防治「五不四要」原則</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="bg-white p-2.5 rounded-lg border-2 border-gray-900">
+              <div class="font-black text-red-600 mb-1">❌ 五不（預防受害）</div>
+              <p class="text-xs font-bold">1. 不違反意願<br>2. 不聽從自拍<br>3. 不倉促傳訊<br>4. 不轉寄私照<br>5. 不取笑被害</p>
+            </div>
+            <div class="bg-white p-2.5 rounded-lg border-2 border-gray-900">
+              <div class="font-black text-green-700 mb-1">✅ 四要（遇害應變）</div>
+              <p class="text-xs font-bold">1. 要保留證據（截圖網址、帳號、對話）<br>2. 要尋求協助（113 / 性影像處理中心）<br>3. 要向平台檢舉下架<br>4. 要報警提告（刑法妨害性隱私罪）</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 家庭暴力與跟騷法重點 -->
+        <div class="bg-purple-100 comic-box-sm p-3.5">
+          <h4 class="font-black text-purple-900 text-base mb-2">⚖️ 台灣重要防暴法規重點</h4>
+          <p class="text-xs sm:text-sm font-bold mb-1.5">
+            1. <span class="text-purple-800 font-black">家庭暴力防治法</span>：暴力不限於毆打！「精神侵害」（言語辱罵、孤立、威脅）、「經濟控制」（扣留證件金錢、不給生活費）及「讓未成年子女目睹家暴」皆屬家庭暴力。保護令分為<span class="underline">通常保護令、暫時保護令、緊急保護令</span>三種。
+          </p>
+          <p class="text-xs sm:text-sm font-bold">
+            2. <span class="text-purple-800 font-black">跟蹤騷擾防制法</span>：針對特定人反覆或持續實施與性或性別有關之「監視觀察、尾隨接近、歧視貶抑、通訊騷擾、不當追求、寄送物品、妨害名譽、冒用個資」八大類行為，使人心生畏怖，最高可處 5 年以下有期徒刑（攜帶凶器）。
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 自訂街機訊息提示框 (取代 alert/confirm) ==================== -->
+  <div id="modal-toast" class="hidden fixed inset-0 bg-black/65 z-50 flex items-center justify-center p-4">
+    <div class="bg-white comic-box p-5 max-w-sm w-full text-center animate-pop">
+      <div id="toast-icon" class="text-4xl mb-2">💬</div>
+      <h4 id="toast-title" class="text-lg font-black text-gray-900 mb-1">系統提示</h4>
+      <p id="toast-message" class="text-sm font-bold text-gray-700 mb-4"></p>
+      <div id="toast-actions" class="flex justify-center gap-3">
+        <button id="toast-btn-ok" class="comic-btn bg-purple-700 text-white font-black px-5 py-2 rounded-xl text-sm">確定</button>
+        <button id="toast-btn-cancel" class="hidden comic-btn bg-gray-300 text-gray-900 font-black px-5 py-2 rounded-xl text-sm">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 頁尾版權與教育聲明 -->
+  <footer class="w-full max-w-4xl text-center text-xs text-purple-200 font-bold py-3 mt-2 z-10">
+    《台灣防暴委員會：守護大作戰》 • 致敬 1993 經典街機架構 • 拒絕暴力，從你我做起 🎗️
+  </footer>
+
+  <script>
+    /* =========================================================================
+       1. PWA 單一檔案動態註冊 (Manifest + Service Worker)
+       ========================================================================= */
+    let deferredPrompt = null;
+
+    (function setupSingleFilePWA() {
+      try {
+        // 動態產生 SVG 圖示轉 Data URL 供 Manifest 使用
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+          <rect width="192" height="192" rx="36" fill="#6b21a8"/>
+          <circle cx="96" cy="96" r="76" fill="#facc15" stroke="#111827" stroke-width="8"/>
+          <text x="96" y="114" font-size="76" text-anchor="middle">🎗️</text>
+        </svg>`;
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+
+        const manifestObj = {
+          name: "台灣防暴委員會：守護大作戰",
+          short_name: "防暴委員會",
+          description: "致敬1993經典街機的家庭暴力及性侵害防治教育遊戲",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#1e1b4b",
+          theme_color: "#6b21a8",
+          icons: [
+            { src: iconUrl, sizes: "192x192", type: "image/svg+xml" },
+            { src: iconUrl, sizes: "512x512", type: "image/svg+xml" }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        const manifestLink = document.createElement("link");
+        manifestLink.rel = "manifest";
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+
+        // 註冊簡易離線快取 Service Worker
+        if ("serviceWorker" in navigator) {
+          const swCode = `
+            const CACHE_NAME = 'tw-anti-violence-arcade-v1';
+            self.addEventListener('install', (e) => self.skipWaiting());
+            self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+            self.addEventListener('fetch', (e) => {
+              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: "application/javascript" });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+        });
+      } catch (err) {
+        // 忽略受限 iframe 環境中的 PWA 註冊警告
+      }
+    })();
+
+    function triggerPwaInstall() {
+      playSound("click");
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+      } else {
+        showCustomToast(
+          "📲 加入手機主畫面教學",
+          "• iPhone (Safari)：點擊底部「分享」按鈕 ➔ 選擇「加入主畫面」。\n• Android (Chrome)：點擊右上角「⋮」選單 ➔ 選擇「安裝應用程式」或「加到主畫面」。",
+          "📱"
+        );
+      }
+    }
+
+    /* =========================================================================
+       2. Web Audio API 90年代街機電子音效合成器 (無需外部音檔)
+       ========================================================================= */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById("btn-sound");
+      btn.textContent = soundEnabled ? "🔊" : "🔇";
+      if (soundEnabled) {
+        initAudio();
+        playSound("coin");
+      }
+    }
+
+    function playTone(freq, type, duration, delay = 0, gainVal = 0.14) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      try {
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (e) {}
+    }
+
+    function playSound(name) {
+      if (!soundEnabled) return;
+      switch (name) {
+        case "coin": // 街機投幣經典雙音 B5 -> E6
+          playTone(987.77, "square", 0.09, 0, 0.15);
+          playTone(1318.51, "square", 0.32, 0.08, 0.15);
+          break;
+        case "click":
+          playTone(620, "square", 0.06, 0, 0.1);
+          break;
+        case "dice": // 擲骰快速跳動音
+          for (let i = 0; i < 6; i++) {
+            playTone(300 + i * 95, "triangle", 0.05, i * 0.05, 0.12);
+          }
+          break;
+        case "step": // 走格子音效
+          playTone(523.25, "square", 0.07, 0, 0.12);
+          break;
+        case "correct": // 答對叮咚和弦
+          playTone(523.25, "square", 0.1, 0, 0.14);
+          playTone(659.25, "square", 0.1, 0.09, 0.14);
+          playTone(783.99, "square", 0.1, 0.18, 0.14);
+          playTone(1046.5, "square", 0.28, 0.27, 0.16);
+          break;
+        case "wrong": // 答錯街機低沉警鈴
+          playTone(220, "sawtooth", 0.18, 0, 0.18);
+          playTone(164.81, "sawtooth", 0.35, 0.16, 0.18);
+          break;
+        case "crowd": // 圍觀群眾喧鬧氣泡音效
+          playTone(440, "triangle", 0.06, 0, 0.08);
+          playTone(554, "triangle", 0.06, 0.07, 0.08);
+          playTone(493, "triangle", 0.08, 0.14, 0.08);
+          break;
+        case "alert": // 突發惡霸干擾警報
+          playTone(740, "sawtooth", 0.12, 0, 0.15);
+          playTone(587, "sawtooth", 0.12, 0.12, 0.15);
+          playTone(740, "sawtooth", 0.15, 0.24, 0.15);
+          break;
+        case "stageClear": // 階段晉級 Fanfare
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const times = [0, 0.11, 0.22, 0.33, 0.5, 0.65];
+          notes.forEach((n, idx) => playTone(n, "square", 0.16, times[idx], 0.15));
+          break;
+      }
+    }
+
+    /* =========================================================================
+       3. 完整台灣防暴題庫 (校園守護模式 22 題 + 社區防暴模式 22 題 = 44 題)
+       ========================================================================= */
+    const QUESTION_BANK = {
+      campus: [
+        {
+          id: "c1",
+          category: "身體界線",
+          q: "同學在走廊上故意拍打你的臀部，還笑說「這只是開玩笑、感情好啦！」，你的感受非常不舒服。下列哪個觀念最正確？",
+          options: [
+            "只要對方說只是開玩笑，就應該大度接受",
+            "身體自主權由自己決定，讓人不舒服的肢體碰觸就是性騷擾",
+            "只有異性之間的碰觸才算性騷擾，同性之間不算",
+            "被碰觸的人如果不當場大罵，就代表默許同意"
+          ],
+          ans: 1,
+          exp: "每個人的身體界線都應被尊重！是否構成性騷擾，取決於「被害人的主觀感受」與「是否違反意願」，與加害人是否開玩笑或性別無關。",
+          resource: "求助管道：學校性別平等教育委員會、113 保護專線"
+        },
+        {
+          id: "c2",
+          category: "數位安全",
+          q: "網路認識的網友要求你拍一張「不露臉的私密照」，並保證「看過就刪、絕對不外流」。你應該怎麼做？",
+          options: [
+            "只要不拍到臉就不會被認出來，可以傳",
+            "使用限時動態「閱後即焚」功能傳送就很安全",
+            "堅決拒絕！落實「不聽從自拍、不倉促傳訊」原則",
+            "先要求對方也傳一張當作交換條件比較公平"
+          ],
+          ans: 2,
+          exp: "數位時代沒有真正的「閱後即焚」，對方可用另一支手機翻拍或螢幕錄影！面對任何私密照要求，務必堅守「五不」原則：不違反意願、不聽從自拍、不倉促傳訊。",
+          resource: "求助管道：衛生福利部「性影像處理中心」02-6605-7373"
+        },
+        {
+          id: "c3",
+          category: "數位安全",
+          q: "發現自己的私密影像不幸被前任散布在社群群組上，第一時間最正確的「四要」處理步驟為何？",
+          options: [
+            "趕快把所有對話紀錄與貼文刪除，假裝沒發生過",
+            "保持冷靜、截圖保留完整證據（含網址與帳號），並向性影像處理中心與警方求助",
+            "花錢請駭客去入侵對方的手機把照片刪掉",
+            "自己發文公審對方並把對方的個資全部公開"
+          ],
+          ans: 1,
+          exp: "千萬不要急著刪除對話！證據是讓加害人負起法律責任與下架影像的關鍵。依《刑法》第319條之3，未經同意散布性影像最高可處 5 年有期徒刑。",
+          resource: "求助管道：性影像處理中心 (02-6605-7373)、110 報案"
+        },
+        {
+          id: "c4",
+          category: "數位安全",
+          q: "同學在班級 LINE 群組轉傳某位女同學被偷拍的走光影片，大家都在起鬨。如果你看到這則訊息，應該怎麼做？",
+          options: [
+            "趕快轉傳給其他班的好朋友一起討論",
+            "在群組裡留言取笑該位女同學穿著太暴露",
+            "不下載、不轉傳、不取笑，立即向平台檢舉並告知師長或 iWIN",
+            "雖然不轉傳，但先存到自己手機相簿留念"
+          ],
+          ans: 2,
+          exp: "轉傳或持有（尤其是兒少性影像）同樣觸犯《兒童及少年性剝削防制條例》與《刑法》！做到「不轉寄私照、不取笑被害」才能阻止二次傷害。",
+          resource: "申訴管道：iWIN 網路內容防護機構 (02-2577-5118)"
+        },
+        {
+          id: "c5",
+          category: "約會暴力",
+          q: "高中交往的伴侶要求隨時開啟手機 GPS 定位、交出 IG 密碼，只要晚回訊息就大發雷霆甚至摔東西。這屬於哪種現象？",
+          options: [
+            "代表對方非常在乎你，是真愛佔有慾的表現",
+            "屬於「約會暴力」中的精神控制與數位監控警訊",
+            "情侶吵架難免會摔東西，只要沒打到人就沒關係",
+            "只要更乖順聽話、交出密碼就能讓感情變好"
+          ],
+          ans: 1,
+          exp: "台灣《家庭暴力防治法》第 63 條之 1（恐怖情人條款）已將「未同居之親密關係伴侶」納入保護！監控行蹤、查勤、摔物品恐嚇皆屬精神暴力，應尋求師長與專業協助安全分手。",
+          resource: "諮詢專線：113 保護專線（24小時免付費）"
+        },
+        {
+          id: "c6",
+          category: "法律常識",
+          q: "「積極同意（Only Yes Means Yes）」是現代性別教育的核心觀念，請問下列哪一種情況才算真正的「同意」？",
+          options: [
+            "對方沒有大聲說「不要」，就代表默許同意",
+            "對方喝醉酒意識不清，但點了點頭",
+            "在清醒、不受脅迫的情況下，明確且自願地表達「願意」",
+            "既然已經答應去對方家看電影，就等於同意發生親密行為"
+          ],
+          ans: 2,
+          exp: "「沒有說不要」不等於「要」！只有在雙方完全清醒、自由意願下明確表達同意，且隨時可以撤回同意，才是真正的尊重身體自主權。",
+          resource: "教育資源：教育部性別平等教育全球資訊網"
+        },
+        {
+          id: "c7",
+          category: "校園防護",
+          q: "根據台灣《性別平等教育法》，當學生在學校疑似遭受校園性侵害、性騷擾或性霸凌時，學校知悉後必須在多久時間內完成法定通報？",
+          options: [
+            "24 小時內",
+            "7 天內",
+            "等到期末考結束後再通報",
+            "必須先取得加害人家長同意才能通報"
+          ],
+          ans: 0,
+          exp: "依《性別平等教育法》規定，學校校長、教師、職員或工友知悉服務學校發生疑似校園性別事件，必須於「24 小時內」向學校及當地主管機關通報，違反者將受罰鍰處分。",
+          resource: "通報管道：各級學校學務處 / 輔導室、113 保護專線"
+        },
+        {
+          id: "c8",
+          category: "網路陷阱",
+          q: "在網路遊戲裡認識的大哥哥說要送你昂貴的遊戲點數，但條件是「單獨約出來見面」並「不能告訴爸媽」。這是什麼陷阱？",
+          options: [
+            "天上掉下來的超級好康福利",
+            "典型的「網路誘拐（Online Grooming）」與兒少性剝削陷阱",
+            "只要約在捷運站出口見面就絕對安全",
+            "先拿點數再封鎖對方就不會有事"
+          ],
+          ans: 1,
+          exp: "加害者常利用遊戲點數、禮物或甜言蜜語建立信任，並要求「保密、單獨見面」，進而實施性侵害或拍攝性影像。遇到要求保密的網友務必提高警覺並告知家長！",
+          resource: "求助管道：113 保護專線、110 報案"
+        },
+        {
+          id: "c9",
+          category: "情緒勒索",
+          q: "伴侶提出分手時，另一方威脅：「如果你敢跟我分手，我就去傷害自己，或在網路上公開你的秘密！」面對這種情緒勒索該怎麼辦？",
+          options: [
+            "為了怕對方出事，只好勉強繼續交往下去",
+            "一個人約對方到偏僻公園好好談判安撫",
+            "不單獨赴約談判，立即保留威脅截圖並告知家人、師長或撥打 113 / 110",
+            "跟對方對罵，激怒對方看他敢不敢"
+          ],
+          ans: 2,
+          exp: "以自傷或散布秘密脅迫伴侶是典型的「高危險分手暴力」徵兆！切勿單獨見面談判，應尋求大人與警政、社政系統介入，保護雙方安全。",
+          resource: "緊急專線：110 報案、113 保護專線、1925 安心專線"
+        },
+        {
+          id: "c10",
+          category: "數位安全",
+          q: "近年興起「Deepfake（深偽技術）換臉」犯罪，有人把同學的臉合成到不雅影片上並散播。請問這在台灣觸犯什麼法律？",
+          options: [
+            "因為不是本人真的拍攝，所以不構成犯罪",
+            "觸犯《刑法》製作與散布不實性影像罪，最高可處 5 年以上有期徒刑",
+            "只是科技創意惡搞，道歉刪文就沒事",
+            "只能算輕微的民事侵權，警察不會受理"
+          ],
+          ans: 1,
+          exp: "台灣《刑法》第 319 條之 4 已明文重罰未經同意以電腦合成或其他科技方法製作並散布不實性影像之行為，意圖營利者更可處 7 年以下有期徒刑！",
+          resource: "求助管道：性影像處理中心 (02-6605-7373)、110 報案"
+        },
+        {
+          id: "c11",
+          category: "危機應變",
+          q: "如果不幸發生性侵害事件，為了保留關鍵生物跡證以便日後將加害人定罪，受害者第一時間「最不應該」做哪件事？",
+          options: [
+            "立即撥打 110 或 113 尋求協助",
+            "盡快前往指定責任醫院進行驗傷採證",
+            "立刻洗澡、刷牙、漱口或把穿過的衣物洗乾淨",
+            "將當時穿著的衣物分別裝入乾淨紙袋保存"
+          ],
+          ans: 2,
+          exp: "雖然遭受侵害後會極度想清洗身體，但洗澡、刷牙或清洗衣物會沖刷掉加害人的 DNA 與微物跡證！應先保留原狀（衣物用紙袋裝，避免塑膠袋悶濕發霉）並盡速就醫採證。",
+          resource: "專線：113 保護專線（可協助安排社工陪同驗傷）"
+        },
+        {
+          id: "c12",
+          category: "校園防護",
+          q: "班上同學因為氣質較陰柔，常被其他同學起外號嘲笑「娘娘腔」甚至故意推擠。這在《性別平等教育法》中稱為什麼？",
+          options: [
+            "同學之間正常的打鬧幽默",
+            "校園「性霸凌」（針對性別特徵、氣質或性傾向之貶抑與攻擊）",
+            "只要沒有打傷流血就不算霸凌",
+            "被嘲笑的人自己要變得更陽剛一點"
+          ],
+          ans: 1,
+          exp: "針對他人的性別特徵、性別特質、性傾向或性別認同進行貶抑、攻擊或威脅，即構成《性別平等教育法》所定義的「性霸凌」，學校必須啟動調查與輔導。",
+          resource: "申訴管道：學校學務處 / 輔導室、各縣市教育局處"
+        },
+        {
+          id: "c13",
+          category: "法律常識",
+          q: "在台灣，與未滿 16 歲之人發生合意性行為（兩小無猜或與成年人），法律上的規定為何？",
+          options: [
+            "只要雙方你情我願，完全合法",
+            "仍觸犯《刑法》第 227 條妨害性自主罪（未滿 16 歲不具完整合意能力）",
+            "只要寫下切結書就不會有法律責任",
+            "只有男方會觸法，女方不會"
+          ],
+          ans: 1,
+          exp: "為保護青少年身心發展，台灣《刑法》第 227 條規定，與未滿 16 歲之人為性交或猥褻行為，即使雙方合意仍屬犯罪（若雙方均未滿 18 歲則適用減輕或免除其刑之告訴乃論規定）。",
+          resource: "諮詢專線：113 保護專線"
+        },
+        {
+          id: "c14",
+          category: "身體界線",
+          q: "在捷運或公車上感覺有人故意貼近並觸碰身體，但現場很擁擠不確定是不是故意的，你應該怎麼保護自己？",
+          options: [
+            "害怕丟臉不敢作聲，默默忍耐到下車",
+            "移動位置、用隨身包包隔開身體、大聲喝止並向站務人員或司機求助",
+            "因為車廂太擠，這一定是自己的錯覺",
+            "直接下車走進無人的暗巷躲起來"
+          ],
+          ans: 1,
+          exp: "加害者常利用受害者「不敢張揚」的心理得逞！遇到疑似偷拍或性騷擾，請勇敢移動、喝止並向司機、站務員或撥打 110 求助，大眾運輸監視器都能協助蒐證。",
+          resource: "緊急專線：110 報案、113 保護專線"
+        },
+        {
+          id: "c15",
+          category: "網路陷阱",
+          q: "網路打工廣告標榜「在家聊天陪玩、時薪 3,000 元、免經驗高薪」，應徵後對方卻要求先提供身分證與清涼照審核。這是什麼？",
+          options: [
+            "景氣不好時難得的高薪打工機會",
+            "求職詐騙結合「性剝削」陷阱，一旦提供照片就會被勒索控制",
+            "只要在照片上打馬賽克就沒問題",
+            "公司正常的人事建檔流程"
+          ],
+          ans: 1,
+          exp: "合法工作絕不會要求應徵者提供私密照或清涼照！一旦傳送，歹徒便會以散布照片脅迫從事色情陪聊或詐騙車手，千萬不可上當。",
+          resource: "反詐騙專線 165、113 保護專線"
+        },
+        {
+          id: "c16",
+          category: "數位安全",
+          q: "在手機相簿或雲端硬碟中儲存私密照片，為什麼依然存在高度外流風險？",
+          options: [
+            "手機送修、遺失、帳號被盜或惡意連結釣魚都可能導致雲端照片外流",
+            "只要設定 4 位數開機密碼就絕對萬無一失",
+            "蘋果或安卓系統會自動把私密照加密成無法讀取",
+            "只要不連上 Wi-Fi 就永遠不會被駭客入侵"
+          ],
+          ans: 0,
+          exp: "最安全的防護就是「不拍、不存」！許多名人或民眾的私密照外流，正是因為手機送修、雲端帳號密碼外洩或誤點釣魚連結所致。",
+          resource: "性影像處理中心 02-6605-7373"
+        },
+        {
+          id: "c17",
+          category: "約會暴力",
+          q: "健康的親密關係應該具備哪些特質？",
+          options: [
+            "完全沒有隱私、所有社交圈都必須經過對方批准",
+            "互相尊重界線、平等溝通、支持彼此成長，且能安全地說「不」",
+            "一方必須無條件犧牲奉獻來證明愛意",
+            "吵架時用冷暴力封鎖對方一整個禮拜當作懲罰"
+          ],
+          ans: 1,
+          exp: "健康的關係建立在「平等、尊重、信任與自由」之上，每個人在戀愛中依然保有獨立的交友空間與身體自主權。",
+          resource: "諮詢專線：113 保護專線"
+        },
+        {
+          id: "c18",
+          category: "危機應變",
+          q: "好朋友私下哭著告訴你，她遭到親戚長期不當觸碰，但拜託你「千萬不要告訴任何人」。身為朋友你該怎麼做？",
+          options: [
+            "信守承諾絕對保密，誰都不告訴",
+            "責怪她為什麼不早點反抗逃跑",
+            "陪伴安慰她（告訴她這不是她的錯），並鼓勵且陪同她向輔導老師或 113 求助",
+            "在班上公開這件事幫她討公道"
+          ],
+          ans: 2,
+          exp: "面對重大人身安全與兒少保護事件，「安全優先於保密」！先給予受害者無條件的接納（不責怪受害者），再連結專業大人與 113 社工介入，才能真正救她脫離險境。",
+          resource: "24H 專線：113 保護專線"
+        },
+        {
+          id: "c19",
+          category: "法律常識",
+          q: "如果被陌生人或追求者在放學路上反覆尾隨跟蹤、每天傳數十封訊息騷擾，讓心生畏懼，可以依據台灣哪一部法律報警保護自己？",
+          options: [
+            "《道路交通管理處罰條例》",
+            "《跟蹤騷擾防制法》",
+            "《消費者保護法》",
+            "台灣目前沒有法律可以管跟蹤行為"
+          ],
+          ans: 1,
+          exp: "台灣已於 2022 年正式施行《跟蹤騷擾防制法》！警方接獲報案後可立即核發「書面告誡」，若再犯可向法院聲請保護令甚至拘捕聲押。",
+          resource: "報案專線：110、113 保護專線"
+        },
+        {
+          id: "c20",
+          category: "校園防護",
+          q: "在社群媒體上開匿名帳號散播同學的「性謠言」或「蕩婦羞辱」言論，會面臨什麼後果？",
+          options: [
+            "用匿名帳號警察根本查不到 IP",
+            "構成《刑法》誹謗罪、性霸凌及民事損害賠償，警方可透過科技偵查追查到人",
+            "言論自由保障所有網路發言，不需負責",
+            "只要在貼文最後加上「以上純屬夢境」就能免責"
+          ],
+          ans: 1,
+          exp: "網路凡走過必留下痕跡！散播性謠言不僅嚴重傷害他人身心，更會觸犯刑事加重誹謗罪與校園性霸凌規定，切勿以身試法。",
+          resource: "申訴管道：iWIN (02-2577-5118)、學校性平會"
+        },
+        {
+          id: "c21",
+          category: "身體界線",
+          q: "去 KTV 或聚會喝飲料時，下列哪個安全守則最能預防「藥水迷姦（約會強暴藥丸）」風險？",
+          options: [
+            "離開座位上廁所回來後，繼續喝桌上沒蓋蓋子的飲料",
+            "絕不喝離開視線或來路不明的飲料，只飲用自己親手開封的罐裝飲品",
+            "只要是認識的學長倒的酒就一定安全",
+            "喝了飲料覺得頭暈異常時，自己一個人走路回家休息"
+          ],
+          ans: 1,
+          exp: "不喝離開視線的飲料是防範毒品與性侵害的鐵則！若喝完飲料出現異常頭暈、無力感，應立即向信任的朋友、店家求救並撥打 110 / 119。",
+          resource: "緊急專線：110、119、113 保護專線"
+        },
+        {
+          id: "c22",
+          category: "數位安全",
+          q: "撥打「113 保護專線」需要付費嗎？在通話帳單上會顯示通話紀錄嗎？",
+          options: [
+            "每分鐘收費 5 元，帳單會清楚列出",
+            "24 小時完全免付費，且市話與手機通話明細均「不會」顯示撥打紀錄",
+            "只有平日白天免費，假日要收費",
+            "必須先申請會員才能撥打"
+          ],
+          ans: 1,
+          exp: "為保護求助者安全不被加害人發現，撥打 113 不但完全免費，電信帳單上也不會顯示 113 通話紀錄（但手機本身的通話紀錄仍需手動刪除）。",
+          resource: "24H 免費專線：113"
+        }
+      ],
+      community: [
+        {
+          id: "m1",
+          category: "法律常識",
+          q: "鄰居夫妻經常半夜激烈爭吵並傳出砸東西與哭喊聲，有人說「清官難斷家務事，外人別多管閒事」。這項觀念錯在哪裡？",
+          options: [
+            "其實沒錯，沒看到流血就不應該報警",
+            "家庭暴力是犯罪行為而非家務事！鄰居熱心撥打 110 或 113 通報能及時挽救生命",
+            "應該先去敲門把兩人罵一頓再說",
+            "只有里長才有資格通報家暴，一般民眾不能通報"
+          ],
+          ans: 1,
+          exp: "「法入家門」是台灣《家庭暴力防治法》的核心精神！家暴不是家務事，社區鄰里的雞婆與及時通報（110/113），往往是阻止悲劇發生的最後一道防線。",
+          resource: "通報專線：110 報案、113 保護專線"
+        },
+        {
+          id: "m2",
+          category: "家暴防治",
+          q: "丈夫長期不給妻子生活費、扣留她的身分證與存摺，還辱罵她「沒用、吃我的住我的」。請問這是否構成家庭暴力？",
+          options: [
+            "不算，因為丈夫完全沒有動手打人",
+            "構成！這屬於《家庭暴力防治法》所規範的「精神侵害」與「經濟控制」",
+            "只要丈夫每個月有給 1,000 元就不算經濟控制",
+            "夫妻之間的財產本來就該由賺錢的人全權控制"
+          ],
+          ans: 1,
+          exp: "家庭暴力包含「身體上、精神上或經濟上之騷擾、控制、脅迫或其他不法侵害」。經濟控制與言語精神虐待同樣可以聲請民事保護令！",
+          resource: "諮詢專線：113 保護專線、各縣市家庭暴力暨性侵害防治中心"
+        },
+        {
+          id: "m3",
+          category: "法律常識",
+          q: "台灣民事保護令分為哪三種？當被害人正遭受急迫危險（例如加害人持刀威脅）時，應聲請哪一種？",
+          options: [
+            "一般、高級、超級保護令；應聲請超級保護令",
+            "通常、暫時、緊急保護令；急迫危險時由檢警或主管機關協助向法院聲請「緊急保護令」",
+            "口頭、書面、網路保護令；由里長核發",
+            "刑事、民事、行政保護令；需等 3 個月開庭"
+          ],
+          ans: 1,
+          exp: "台灣保護令分為「通常保護令」、「暫時保護令」及「緊急保護令」。遭遇急迫危險時，警察或家防中心可於夜間或假日向法院聲請「緊急保護令」，法院須於 4 小時內核發！",
+          resource: "緊急求助：110 報案、113 保護專線"
+        },
+        {
+          id: "m4",
+          category: "兒少保護",
+          q: "父母吵架毆打時，年幼的孩子雖然沒有被打到，但長期在一旁目睹哭泣恐懼。請問「目睹家庭暴力兒少」在法律上受保護嗎？",
+          options: [
+            "不受保護，因為孩子自己身上沒有外傷",
+            "受《家庭暴力防治法》保護！目睹家暴本身就是一種精神暴力，可納入保護令與輔導服務",
+            "小孩子睡一覺就忘記了，不會有心理創傷",
+            "等孩子滿 20 歲成年後才能申請心理諮商"
+          ],
+          ans: 1,
+          exp: "研究證實，長期目睹家暴的孩子其心理創傷與直接受暴相當！台灣《家暴法》已明確將「目睹家庭暴力兒童及少年」納入保護與輔導範圍。",
+          resource: "求助管道：113 保護專線、各縣市家防中心"
+        },
+        {
+          id: "m5",
+          category: "跟騷法規",
+          q: "前同事不斷傳送愛慕訊息、在公司門口站崗尾隨、還寄送大量禮物到家裡，讓人恐懼不安。依《跟蹤騷擾防制法》，必須具備哪個核心要件？",
+          options: [
+            "加害人必須已經動手打傷被害人",
+            "對特定人反覆或持續為「與性或性別有關」之八大類行為，使人心生畏怖",
+            "必須是已經結婚的夫妻才適用跟騷法",
+            "加害人必須有前科紀錄才能報案"
+          ],
+          ans: 1,
+          exp: "《跟騷法》涵蓋監視觀察、尾隨接近、歧視貶抑、通訊騷擾、不當追求、寄送物品、妨害名譽、冒用個資八大樣態，只要「與性或性別有關」且反覆持續使人心生畏怖即可報案！",
+          resource: "報案專線：110（警方可核發書面告誡）"
+        },
+        {
+          id: "m6",
+          category: "迷思破解",
+          q: "社會上常聽到有人質疑性侵害受害者：「為什麼你當時不尖叫反抗？為什麼穿那麼少？」。這種言論在心理學與防暴教育上稱為什麼？",
+          options: [
+            "客觀理性的案情分析",
+            "「譴責受害者（Victim Blaming）」迷思，會造成受害者嚴重的二次傷害",
+            "幫助受害者反省改進的良藥",
+            "法院判決有罪無罪的唯一標準"
+          ],
+          ans: 1,
+          exp: "人在遭遇突發性侵害或極度恐懼時，大腦常會啟動「凍結反應（Freezing）」導致無法動彈或呼救！錯永遠在加害人，與受害者的衣著或當下反應無關。",
+          resource: "諮詢專線：113 保護專線"
+        },
+        {
+          id: "m7",
+          category: "危機應變",
+          q: "當家庭暴力正在發生、加害人情緒失控可能動手時，被害人在當下的「安全計畫」首要原則為何？",
+          options: [
+            "躲進沒有窗戶、只有單一出口的浴室或廚房（有刀具）",
+            "避開廚房等危險區域，往大門或有出口的地方移動，並準備緊急避難包與撥打 110",
+            "大聲激怒對方「有種你就打死我」",
+            "先花半小時整理所有家當與家具再出門"
+          ],
+          ans: 1,
+          exp: "居家安全計畫重點：遠離廚房（有刀具）與無出口的浴室，朝向大門移動；平時可將重要證件、備用鑰匙、少許現金與緊急聯絡電話放在親友處或隨手可拿的避難包。",
+          resource: "緊急專線：110 報案、113 保護專線"
+        },
+        {
+          id: "m8",
+          category: "性侵防治",
+          q: "在台灣，性侵害犯罪在《刑法》上屬於哪一種追訴性質？",
+          options: [
+            "全部都是「告訴乃論」，只要花錢和解撤告就沒事",
+            "絕大多數屬於「非告訴乃論（公訴罪）」，檢警知悉後依法偵辦，不因和解而停止",
+            "只有陌生人犯案才是公訴罪，熟人犯案不算",
+            "超過 24 小時沒報案就永遠不能提告"
+          ],
+          ans: 1,
+          exp: "性侵害是嚴重侵害人身法益之重罪，依《刑法》規定原則上皆屬「非告訴乃論」（僅極少數配偶間或未滿18歲合意案件為告訴乃論），加害人無法靠金錢私了逃避刑責。",
+          resource: "求助管道：113 保護專線、110 報案"
+        },
+        {
+          id: "m9",
+          category: "性侵防治",
+          q: "統計顯示，台灣性侵害案件中，加害人與被害人的關係最常見的是哪一種？",
+          options: [
+            "完全不認識的深夜蒙面陌生人",
+            "熟識的人（如伴侶、前任、親友、同事、網友等）佔絕大多數",
+            "全部都是外籍人士",
+            "只有夜間在公園才會發生"
+          ],
+          ans: 1,
+          exp: "根據衛福部統計，超過 7 成以上的性侵害案件為「熟人所為」！正因為是熟人，受害者往往更難啟齒或陷入自責，社區與親友的傾聽支持至關重要。",
+          resource: "24H 免費諮詢：113 保護專線"
+        },
+        {
+          id: "m10",
+          category: "家暴防治",
+          q: "高齡長輩遭到成年子女長期辱罵、威脅不給飯吃、或盜領老人年金，這屬於哪一類家庭暴力？",
+          options: [
+            "子女管教父母的家務事",
+            "「老人保護（老人虐待與疏忽）」案件，同樣適用《家庭暴力防治法》",
+            "只要子女有幫父母繳健保費就不算虐待",
+            "老人家自己記憶力不好，不需理會"
+          ],
+          ans: 1,
+          exp: "台灣已邁入高齡社會，對直系血親尊親屬的肢體虐待、精神威脅、財務剝削或遺棄疏忽，皆屬《家暴法》保護範疇，鄰里發現長輩有異狀可撥打 113 通報！",
+          resource: "通報專線：113 保護專線"
+        },
+        {
+          id: "m11",
+          category: "法律常識",
+          q: "台灣哪一部法律規定，針對性侵害或家庭暴力被害人，媒體報導不得揭露其姓名、住址或其他足以識別身分的資訊？",
+          options: [
+            "《著作權法》",
+            "《性侵害犯罪防治法》與《家庭暴力防治法》",
+            "《公平交易法》",
+            "媒體有新聞自由，可以隨意公布被害人長相與住處"
+          ],
+          ans: 1,
+          exp: "為保護被害人隱私與安全，法律嚴格禁止媒體及任何人（包含網友肉搜發文）揭露性侵害或家暴被害人之身分識別資訊，違者將面臨高額行政罰鍰！",
+          resource: "檢舉與諮詢：113 保護專線"
+        },
+        {
+          id: "m12",
+          category: "社區防暴",
+          q: "關於「紫絲帶運動（Purple Ribbon）」，下列敘述何者正確？",
+          options: [
+            "代表支持環保與節能減碳的標誌",
+            "源自美國，是國際上象徵「反對家庭暴力、社區防暴與愛與和平」的標誌",
+            "只針對女性受暴者，不包含男性或兒童",
+            "是某家連鎖超商的集點活動"
+          ],
+          ans: 1,
+          exp: "紫絲帶結合了代表平和的藍與代表愛與勇氣的紅，象徵「暴力零容忍」！台灣衛福部每年亦舉辦「紫絲帶獎」表揚在防暴領域無私奉獻的實務工作者。",
+          resource: "衛福部保護服務司「紫絲帶獎」專區"
+        },
+        {
+          id: "m13",
+          category: "家暴防治",
+          q: "家庭暴力加害人如果違反法院核發的保護令（例如偷跑到被害人公司門口堵人或傳恐嚇訊息），會面臨什麼法律責任？",
+          options: [
+            "法院只會口頭勸導，不會處罰",
+            "構成《家庭暴力防治法》第 61 條「違反保護令罪」，屬公訴罪，可處 3 年以下有期徒刑",
+            "罰款 500 元就能了事",
+            "必須再重新聲請一次保護令才能抓人"
+          ],
+          ans: 1,
+          exp: "保護令絕不是「一張沒用的紙」！一旦加害人違反保護令內容，即構成刑事犯罪，警察可直接依現行犯逮捕並移送法辦。",
+          resource: "緊急報案：110 專線"
+        },
+        {
+          id: "m14",
+          category: "迷思破解",
+          q: "有人說：「他打人只是因為喝醉酒、工作壓力大，酒醒了就會跪下來道歉，下次不會再犯了。」這符合家暴循環的哪個特徵？",
+          options: [
+            "代表他已經徹底悔改，不需要任何專業處遇",
+            "這是典型的「暴力循環理論（壓力累積 ➔ 暴力爆發 ➔ 蜜月期道歉）」，未經專業介入往往會一再重演",
+            "只要幫他戒酒，所有家庭暴力問題就會自動消失",
+            "被打的一方應該更體諒他的工作壓力"
+          ],
+          ans: 1,
+          exp: "心理學家 Lenore Walker 提出的「暴力循環理論」指出，加害人在暴力後的「蜜月期」會極力道歉送禮，讓被害人心軟留下，但若無外部法律與認知輔導介入，暴力往往只會越演越烈。",
+          resource: "諮詢專線：113 保護專線"
+        },
+        {
+          id: "m15",
+          category: "性侵防治",
+          q: "成年人（18歲以上）若遭受性侵害，不想立刻報警提告，是否可以先前往醫院驗傷採證？",
+          options: [
+            "不行，沒有警察陪同醫院拒絕採證",
+            "可以！可先至責任醫院進行「匿名/先行採證」，證物會由專案保存一段時間供被害人思考決定",
+            "必須先付 5 萬元自費才能採證",
+            "只有滿 65 歲以上才能先行採證"
+          ],
+          ans: 1,
+          exp: "衛福部推動「性侵害被害人減少重複陳述作業」與「先行採證服務」，讓猶豫是否提告的成年被害人能先保留關鍵生物跡證，不必在創傷最深時被迫立刻做決定。",
+          resource: "諮詢專線：113 保護專線"
+        },
+        {
+          id: "m16",
+          category: "家暴防治",
+          q: "男性在婚姻或親密關係中遭受伴侶的言語羞辱、抓傷或經濟控制時，在台灣是否受到《家庭暴力防治法》保護？",
+          options: [
+            "不保護，家暴法只保護女性與小孩",
+            "完全受保護！《家暴法》採性別中立原則，任何性別遭受家庭暴力皆可聲請保護令與求助",
+            "男生被打應該自己忍耐才像男子漢",
+            "男生報警會被警察嘲笑而不受理"
+          ],
+          ans: 1,
+          exp: "暴力沒有性別之分！台灣《家庭暴力防治法》平等保護每一位家庭成員，衛福部亦設有「0800-013-999 男性關懷專線」提供專屬諮詢。",
+          resource: "專線：113 保護專線、0800-013-999 男性關懷專線"
+        },
+        {
+          id: "m17",
+          category: "數位安全",
+          q: "在社區或公司群組裡，有人散布鄰居或女同事的私密影片，以下哪種行為會讓自己變成共犯？",
+          options: [
+            "立即截圖通報性影像處理中心協助下架",
+            "在群組裡留言「求上車、私訊傳給我」並轉傳給其他朋友",
+            "勸阻群組管理員將該則違法訊息刪除",
+            "完全不點開並退出群組"
+          ],
+          ans: 1,
+          exp: "「求上車、轉傳」絕非無害看熱鬧！散布或無故持有兒少性影像均觸犯重罪，唯有全民拒絕觀看與轉傳，才能終結數位性暴力產業鏈。",
+          resource: "性影像處理中心 02-6605-7373"
+        },
+        {
+          id: "m18",
+          category: "法律常識",
+          q: "聲請民事「通常保護令」需要繳納裁判費用嗎？",
+          options: [
+            "需要繳納 3,000 元裁判費",
+            "免徵裁判費！無論是通常、暫時或緊急保護令，法院均免收裁判費用",
+            "只有低收入戶才免收費用",
+            "必須先請律師才能聲請，不能自己寫聲請狀"
+          ],
+          ans: 1,
+          exp: "為降低被害人求助門檻，依《家庭暴力防治法》聲請保護令「免徵裁判費」，各縣市家防中心與地方法院家暴事件服務處亦提供免費書狀撰寫與陪庭協助。",
+          resource: "諮詢專線：113 保護專線"
+        },
+        {
+          id: "m19",
+          category: "社區防暴",
+          q: "在超商或社區里民活動中心看到小朋友穿著不合時節的長袖遮掩手臂，且神情畏縮害怕回家。身為熱心社區居民應該怎麼做？",
+          options: [
+            "當面大聲掀開孩子的袖子質問是誰打的",
+            "保持敏感度與溫和關懷，並撥打 113 或上「關懷e起來」網站進行線上通報",
+            "這一定是孩子自己跌倒撞傷的，不用理會",
+            "拍照上傳到臉書地方社團公審他的父母"
+          ],
+          ans: 1,
+          exp: "社工人員會對通報人身分「嚴格保密」！民眾可透過 113 電話或衛福部「關懷e起來」線上通報系統，讓專業社工及時訪視評估孩子的安全。",
+          resource: "線上通報：衛福部「關懷e起來」、113 專線"
+        },
+        {
+          id: "m20",
+          category: "跟騷法規",
+          q: "警方針對跟蹤騷擾行為人核發「書面告誡」後，行為人在多久時間內若再犯，被害人、檢察官或警察就可向法院聲請保護令？",
+          options: [
+            "2 年內",
+            "1 個月內",
+            "必須連續再犯 10 次以上",
+            "書面告誡沒有任何期限與效力"
+          ],
+          ans: 0,
+          exp: "依《跟蹤騷擾防制法》第 5 條，行為人經警察機關為書面告誡後「2 年內」再為跟蹤騷擾行為者，被害人得向法院聲請保護令，檢察官或警察機關亦得依職權聲請。",
+          resource: "報案專線：110"
+        },
+        {
+          id: "m21",
+          category: "性侵防治",
+          q: "職場上主管對下屬說：「只要週末陪我去泡溫泉談公事，下個月升遷名單一定有你。」這構成哪一種違法行為？",
+          options: [
+            "主管提拔後進的正常職場文化",
+            "「權勢性騷擾（交換式性騷擾）」，受《性別平等工作法》嚴格禁止與重罰",
+            "只要下屬最後沒去，主管就不算違法",
+            "屬於員工自己的私生活，公司不用負責"
+          ],
+          ans: 1,
+          exp: "利用權勢或機會對受自己監督之人為性要求，作為僱用或升遷之交換條件，構成《性別平等工作法》之「權勢性騷擾」，除了民事賠償最高可達 3 倍外，主管機關亦會重罰雇主與行為人！",
+          resource: "申訴管道：公司內部申訴管道、各縣市勞工局"
+        },
+        {
+          id: "m22",
+          category: "社區防暴",
+          q: "新住民姊妹遠嫁來台，若遭遇配偶家暴且擔心「沒有台灣身分證會被遣返、搶走小孩」，我們應該告訴她什麼正確資訊？",
+          options: [
+            "沒拿到身分證前只能忍耐，不然真的會被立刻遣返",
+            "台灣法律平等保護新住民！113 提供多國母語通譯，家暴受害不會影響合法居留權與親權爭取",
+            "必須先回母國才能報警",
+            "新住民不能聲請保護令"
+          ],
+          ans: 1,
+          exp: "台灣《家暴法》與《入出國及移民法》均保障受暴新住民之居留權益與子女探視監護權利，113 專線更提供越、印、泰、柬、英等多國語言服務，讓新住民不再孤立無援。",
+          resource: "多語專線：113 保護專線"
+        }
+      ]
+    };
+
+    /* =========================================================================
+       4. 圍觀群眾角色資料庫 (致敬 1993 街機經典圍觀報牌文化)
+       ========================================================================= */
+    const SPECTATOR_CAST = [
+      { name: "巷口阿伯", emoji: "👴", style: "bg-amber-200" },
+      { name: "菜市場阿姨", emoji: "👩‍🦱", style: "bg-pink-200" },
+      { name: "熱血高中生", emoji: "🧑‍🎓", style: "bg-sky-200" },
+      { name: "法律系學長", emoji: "🤓", style: "bg-indigo-200" },
+      { name: "社區巡守隊長", emoji: "👮‍♂️", style: "bg-emerald-200" },
+      { name: "鍵盤柯南", emoji: "🕵️", style: "bg-purple-200" }
+    ];
+
+    const VILLAIN_CAST = {
+      campus: [
+        { name: "鍵盤網路酸民", emoji: "🧌", quote: "「誰叫他自己愛傳照片，被外流活該啦！」" },
+        { name: "校園白目惡霸", emoji: "😈", quote: "「哈哈！開個玩笑摸一下有什麼大不了，小題大作！」" },
+        { name: "情緒勒索怪客", emoji: "👻", quote: "「愛我就該給我看手機密碼，不然就是心裡有鬼！」" }
+      ],
+      community: [
+        { name: "家務事迷思魔人", emoji: "👺", quote: "「清官難斷家務事啦！夫妻床頭吵床尾和，報什麼警！」" },
+        { name: "檢討受害者怪獸", emoji: "👹", quote: "「蒼蠅不叮無縫的蛋，穿那麼少出門難怪會出事！」" },
+        { name: "冷漠旁觀路人甲", emoji: "🗿", quote: "「隔壁在打架關我什麼事？多管閒事會惹禍上身啦！」" }
+      ]
+    };
+
+    /* =========================================================================
+       5. 遊戲狀態機與關卡設定 (每一階段晉級學分統一調整為 10 分)
+       ========================================================================= */
+    const TARGET_STAGE_CREDITS = 10;
+
+    const STAGES_CONFIG = {
+      campus: [
+        { stage: 1, title: "國小新生篇：認識身體紅綠燈", avatar: "🧒", subtitle: "答對一題得 1 學分，集滿 10 學分即可參加晉級考！", reqCredits: TARGET_STAGE_CREDITS },
+        { stage: 2, title: "國中進階篇：網路交友與數位安全", avatar: "🧑‍🎓", subtitle: "答對一題得 1 學分，集滿 10 學分突破數位防線！", reqCredits: TARGET_STAGE_CREDITS },
+        { stage: 3, title: "高中青春篇：約會暴力與情緒勒索", avatar: "🎒", subtitle: "答對一題得 1 學分，集滿 10 學分守護戀愛！", reqCredits: TARGET_STAGE_CREDITS },
+        { stage: 4, title: "大學畢業篇：校園性平與法律守護神", avatar: "🎓", subtitle: "最終畢業試煉！答對一題得 1 學分，集滿 10 學分畢業！", reqCredits: TARGET_STAGE_CREDITS }
+      ],
+      community: [
+        { stage: 1, title: "階段一：熱心鄰里守護者", avatar: "🏘️", subtitle: "答對一題得 1 學分，集滿 10 學分晉升巡守員！", reqCredits: TARGET_STAGE_CREDITS },
+        { stage: 2, title: "階段二：社區防暴巡守員", avatar: "🦺", subtitle: "答對一題得 1 學分，集滿 10 學分晉級規劃師！", reqCredits: TARGET_STAGE_CREDITS },
+        { stage: 3, title: "階段三：紫絲帶防暴規劃師", avatar: "🎗️", subtitle: "答對一題得 1 學分，集滿 10 學分挑戰金牌大使！", reqCredits: TARGET_STAGE_CREDITS },
+        { stage: 4, title: "階段四：金牌守護大使認證", avatar: "🦸‍♀️", subtitle: "終極試煉！答對一題得 1 學分，集滿 10 學分通關！", reqCredits: TARGET_STAGE_CREDITS }
+      ]
+    };
+
+    // 20 格環狀大富翁外圈座標 (6x6 外環順時針排列：0為左上起點, 5為右上, 10為右下, 15為左下)
+    const RING_COORDS = [
+      { r: 1, c: 1 }, { r: 1, c: 2 }, { r: 1, c: 3 }, { r: 1, c: 4 }, { r: 1, c: 5 }, { r: 1, c: 6 },
+      { r: 2, c: 6 }, { r: 3, c: 6 }, { r: 4, c: 6 }, { r: 5, c: 6 }, { r: 6, c: 6 },
+      { r: 6, c: 5 }, { r: 6, c: 4 }, { r: 6, c: 3 }, { r: 6, c: 2 }, { r: 6, c: 1 },
+      { r: 5, c: 1 }, { r: 4, c: 1 }, { r: 3, c: 1 }, { r: 2, c: 1 }
+    ];
+
+    const TILE_TYPES = [
+      { type: "start", label: "守護總部", desc: "起點 / 晉級考驗站", icon: "🚩", barColor: "bg-emerald-500", isCorner: true, category: "綜合守護" },
+      { type: "quiz", label: "身體界線", desc: "尊重身體自主權", icon: "🛡️", barColor: "bg-sky-500", category: "身體界線" },
+      { type: "quiz", label: "數位五不", desc: "不拍不傳私密照", icon: "📱", barColor: "bg-indigo-500", category: "數位安全" },
+      { type: "chance", label: "機會命運", desc: "隨機事件與線索", icon: "❓", barColor: "bg-amber-400", category: "突發事件" },
+      { type: "quiz", label: "家暴法規", desc: "法入家門零容忍", icon: "⚖️", barColor: "bg-purple-600", category: "家暴防治" },
+      { type: "heal", label: "113專線", desc: "24H救援補給站", icon: "💖", barColor: "bg-pink-500", isCorner: true, category: "補給站" },
+      { type: "quiz", label: "跟騷法", desc: "八大樣態防制", icon: "👀", barColor: "bg-teal-500", category: "跟騷法規" },
+      { type: "event", label: "酸民挑釁", desc: "破除網路迷思", icon: "😈", barColor: "bg-red-600", category: "突發事件" },
+      { type: "quiz", label: "積極同意", desc: "唯有說要才是要", icon: "🎗️", barColor: "bg-rose-500", category: "性侵防治" },
+      { type: "bonus", label: "紫絲帶獎", desc: "防暴榮譽加分", icon: "✨", barColor: "bg-fuchsia-500", category: "加分格" },
+      { type: "chance", label: "命運轉盤", desc: "社區守望情報", icon: "🎡", barColor: "bg-orange-500", isCorner: true, category: "突發事件" },
+      { type: "quiz", label: "社區通報", desc: "關懷e起來守護", icon: "🏘️", barColor: "bg-emerald-600", category: "社區防暴" },
+      { type: "quiz", label: "約會安全", desc: "拒絕恐怖控制", icon: "💔", barColor: "bg-pink-600", category: "約會暴力" },
+      { type: "heal", label: "社工站", desc: "暖心陪伴補給", icon: "🏥", barColor: "bg-cyan-500", category: "補給站" },
+      { type: "quiz", label: "迷思破解", desc: "不譴責受害者", icon: "💡", barColor: "bg-yellow-500", category: "迷思破解" },
+      { type: "event", label: "危機事件", desc: "緊急安全應變", icon: "🚨", barColor: "bg-red-600", isCorner: true, category: "突發事件" },
+      { type: "quiz", label: "校園性平", desc: "24小時法定通報", icon: "🏫", barColor: "bg-blue-600", category: "校園防護" },
+      { type: "chance", label: "熱心鄰居", desc: "鄰里正義支援", icon: "🗣️", barColor: "bg-lime-500", category: "突發事件" },
+      { type: "quiz", label: "保護令", desc: "通常/暫時/緊急", icon: "📜", barColor: "bg-violet-600", category: "法律常識" },
+      { type: "quiz", label: "性侵採證", desc: "保留跡證就醫", icon: "🏆", barColor: "bg-amber-500", category: "綜合守護" }
+    ];
+
+    let gameState = {
+      mode: "campus",
+      stageIdx: 0, // 0 ~ 3 (共4個階段)
+      position: 0, // 0 ~ 19 (環狀棋盤格位置)
+      lapCount: 0, // 繞行圈數
+      stageCredits: 0, // 本階段累積學分 (目標 10 分)
+      score: 0,
+      hp: 5,
+      maxHp: 5,
+      combo: 0,
+      maxCombo: 0,
+      usedQuestionIds: new Set(),
+      history: [], // 記錄作答歷史供結算複習
+      isMoving: false,
+      isModalOpen: false,
+      currentScreen: "screen-title",
+      currentQuestion: null,
+      currentSpectatorPairs: [],
+      spectatorPage: 0,
+      isCurrentEvent: false,
+      isStageExam: false,
+      diceAnimInterval: null,
+      moveTimeout: null,
+      timerInterval: null,
+      timeLeft: 15,
+      arenaHeadline: "歡迎來到環狀防暴大富翁！",
+      arenaSubtext: "擲骰順時針繞行棋盤，集滿 10 學分即可參加晉級考！"
+    };
+
+    function clearAllTimers() {
+      if (gameState.diceAnimInterval) {
+        clearInterval(gameState.diceAnimInterval);
+        gameState.diceAnimInterval = null;
+      }
+      if (gameState.moveTimeout) {
+        clearTimeout(gameState.moveTimeout);
+        gameState.moveTimeout = null;
+      }
+      if (gameState.timerInterval) {
+        clearInterval(gameState.timerInterval);
+        gameState.timerInterval = null;
+      }
+      if (typeof mgTimerInterval !== "undefined" && mgTimerInterval) {
+        clearInterval(mgTimerInterval);
+        mgTimerInterval = null;
+      }
+      if (typeof mgSpawnInterval !== "undefined" && mgSpawnInterval) {
+        clearInterval(mgSpawnInterval);
+        mgSpawnInterval = null;
+      }
+    }
+
+    /* =========================================================================
+       6. 核心流程控制與畫面切換
+       ========================================================================= */
+    function switchScreen(screenId) {
+      gameState.currentScreen = screenId;
+      const screens = ["screen-title", "screen-board", "screen-quiz", "screen-minigame", "screen-result"];
+      screens.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === screenId) {
+          el.classList.remove("hidden");
+          el.classList.add("flex");
+        } else {
+          el.classList.add("hidden");
+          el.classList.remove("flex");
+        }
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateHUD() {
+      const scoreEl = document.getElementById("hud-score");
+      const hpEl = document.getElementById("hud-hp");
+      const comboBadge = document.getElementById("hud-combo-badge");
+      const comboEl = document.getElementById("hud-combo");
+
+      if (scoreEl) scoreEl.textContent = String(gameState.score).padStart(6, "0");
+      if (hpEl) {
+        const hearts = "❤️".repeat(Math.max(0, gameState.hp)) + "🖤".repeat(Math.max(0, gameState.maxHp - gameState.hp));
+        hpEl.textContent = hearts;
+      }
+      if (comboBadge && comboEl) {
+        if (gameState.combo >= 2) {
+          comboBadge.classList.remove("hidden");
+          comboEl.textContent = gameState.combo;
+        } else {
+          comboBadge.classList.add("hidden");
+        }
+      }
+    }
+
+    function startGame(mode) {
+      clearAllTimers();
+      playSound("coin");
+      gameState = {
+        mode,
+        stageIdx: 0,
+        position: 0,
+        lapCount: 0,
+        stageCredits: 0,
+        score: 0,
+        hp: 5,
+        maxHp: 5,
+        combo: 0,
+        maxCombo: 0,
+        usedQuestionIds: new Set(),
+        history: [],
+        isMoving: false,
+        isModalOpen: false,
+        currentScreen: "screen-board",
+        currentQuestion: null,
+        currentSpectatorPairs: [],
+        spectatorPage: 0,
+        isCurrentEvent: false,
+        isStageExam: false,
+        diceAnimInterval: null,
+        moveTimeout: null,
+        timerInterval: null,
+        timeLeft: 15,
+        arenaHeadline: "投幣成功！目標 10 學分！",
+        arenaSubtext: "點擊中央大骰子（或按空白鍵）順時針前進！"
+      };
+      updateHUD();
+      setupStageBoard();
+      switchScreen("screen-board");
+    }
+
+    function setupStageBoard() {
+      const cfg = STAGES_CONFIG[gameState.mode][gameState.stageIdx];
+      gameState.position = 0;
+      gameState.lapCount = 0;
+      gameState.stageCredits = 0;
+      gameState.isMoving = false;
+      gameState.arenaHeadline = `【${cfg.title}】開戰！`;
+      gameState.arenaSubtext = cfg.subtitle;
+
+      const badgeEl = document.getElementById("stage-badge");
+      const titleEl = document.getElementById("stage-title");
+      if (badgeEl) badgeEl.textContent = `STAGE ${cfg.stage}/4`;
+      if (titleEl) titleEl.textContent = cfg.title;
+
+      renderBoardGrid();
+    }
+
+    function renderBoardGrid() {
+      const board = document.getElementById("monopoly-board");
+      if (!board) return;
+      const cfg = STAGES_CONFIG[gameState.mode][gameState.stageIdx];
+      const currentTile = TILE_TYPES[gameState.position] || TILE_TYPES[0];
+      board.innerHTML = "";
+
+      // 1. 渲染外圈 20 個環狀大富翁棋盤格（嚴格單行防破版 + 右上角獨立棋子標記）
+      TILE_TYPES.forEach((tile, index) => {
+        const coord = RING_COORDS[index];
+        const isCurrent = index === gameState.position;
+
+        const cell = document.createElement("div");
+        cell.style.gridRow = coord.r;
+        cell.style.gridColumn = coord.c;
+        cell.className = `monopoly-tile ${isCurrent ? "monopoly-tile-active" : ""} ${tile.isCorner ? "bg-amber-50" : "bg-white"}`;
+
+        cell.innerHTML = `
+          <div class="w-full h-[6px] ${tile.barColor} border-b border-gray-900 shrink-0"></div>
+          <div class="flex-1 w-full flex flex-col items-center justify-center px-0.5 text-center overflow-hidden">
+            <span class="tile-icon-responsive">${tile.icon}</span>
+            <span class="tile-label-responsive mt-0.5">${tile.label}</span>
+          </div>
+          ${isCurrent ? `
+            <div class="player-token-badge pawn-active" title="目前位置">
+              ${cfg.avatar}
+            </div>
+          ` : ""}
+        `;
+        board.appendChild(cell);
+      });
+
+      // 2. 渲染中央「街機中央舞台區 (Center Arena)」
+      const arena = document.createElement("div");
+      arena.className = "monopoly-center-arena bg-gradient-to-b from-purple-950 via-indigo-900 to-gray-900 text-white text-center relative";
+
+      const displayCredits = Math.min(cfg.reqCredits, gameState.stageCredits);
+      const creditPct = Math.min(100, Math.round((displayCredits / cfg.reqCredits) * 100));
+      const canInstantPromote = gameState.stageCredits >= cfg.reqCredits;
+
+      arena.innerHTML = `
+        <!-- 1. 階段徽章、繞行圈數與 10 分制學分進度 -->
+        <div class="w-full flex items-center justify-between gap-1 bg-black/55 px-2 py-1 rounded-lg border border-purple-400/50 text-[10px] sm:text-xs shrink-0">
+          <span class="font-black text-yellow-300 truncate">STAGE ${cfg.stage}｜第 ${gameState.lapCount + 1} 圈</span>
+          <span class="font-black text-cyan-300 shrink-0">${displayCredits} / ${cfg.reqCredits} 學分</span>
+        </div>
+
+        <!-- 2. 當前所在格子資訊條（單行不折行） -->
+        <div class="w-full bg-purple-800/80 px-2 py-0.5 rounded border border-purple-400/40 text-[10px] sm:text-xs font-bold text-white whitespace-nowrap overflow-hidden text-ellipsis shrink-0">
+          📍 ${currentTile.label}：${currentTile.desc}
+        </div>
+
+        <!-- 3. 角色立繪、骰子與學分進度條 -->
+        <div class="w-full flex flex-col items-center justify-center my-auto px-1">
+          <div class="flex items-center justify-center gap-2 sm:gap-3 mb-1">
+            <div class="w-10 h-10 sm:w-14 sm:h-14 bg-yellow-300 rounded-xl border-2 border-gray-900 flex items-center justify-center text-2xl sm:text-3xl shadow transform -rotate-3">
+              ${cfg.avatar}
+            </div>
+            <div id="dice-display" class="w-10 h-10 sm:w-14 sm:h-14 bg-white text-gray-900 rounded-xl border-2 border-gray-900 flex items-center justify-center text-2xl sm:text-3xl font-black shadow transform rotate-3">
+              🎲
+            </div>
+          </div>
+
+          <div id="board-status-title" class="text-[11px] sm:text-sm font-black text-yellow-300 whitespace-nowrap overflow-hidden text-ellipsis max-w-full">
+            ${gameState.arenaHeadline}
+          </div>
+
+          <!-- 10 學分進度條 -->
+          <div class="w-full max-w-[220px] mt-1">
+            <div class="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden border border-white/60">
+              <div class="h-full bg-gradient-to-r from-cyan-400 via-pink-500 to-yellow-300 transition-all duration-300" style="width: ${creditPct}%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. 大型擲骰按鈕 / 滿 10 學分晉級考按鈕 -->
+        <div class="w-full flex items-center justify-center gap-1.5 shrink-0">
+          <button id="btn-roll-dice" onclick="rollDice()" ${gameState.isMoving || gameState.isModalOpen ? "disabled" : ""} class="comic-btn flex-1 bg-gradient-to-b from-red-500 to-red-600 hover:from-red-400 hover:to-red-500 text-white font-black text-xs sm:text-base py-1.5 sm:py-2.5 px-2 rounded-xl flex items-center justify-center gap-1">
+            <span>🎲 擲骰前進</span>
+            <span class="hidden md:inline text-[10px] bg-black/30 px-1.5 py-0.5 rounded">SPACE</span>
+          </button>
+          ${canInstantPromote ? `
+            <button onclick="triggerStageExamNow()" ${gameState.isMoving || gameState.isModalOpen ? "disabled" : ""} class="comic-btn bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-black text-[11px] sm:text-sm py-1.5 sm:py-2.5 px-2.5 rounded-xl animate-pulse shrink-0">
+              🎓 參加晉級考
+            </button>
+          ` : ""}
+        </div>
+      `;
+      board.appendChild(arena);
+    }
+
+    // 支援鍵盤空白鍵擲骰（嚴格檢查畫面與狀態鎖，防止連按觸發）
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        const boardScreen = document.getElementById("screen-board");
+        const toastModal = document.getElementById("modal-toast");
+        const manualModal = document.getElementById("modal-manual");
+        const isBoardVisible = boardScreen && !boardScreen.classList.contains("hidden");
+        const isToastClosed = !toastModal || toastModal.classList.contains("hidden");
+        const isManualClosed = !manualModal || manualModal.classList.contains("hidden");
+
+        if (isBoardVisible && isToastClosed && isManualClosed && !gameState.isMoving && !gameState.isModalOpen) {
+          e.preventDefault();
+          rollDice();
+        }
+      }
+    });
+
+    /* =========================================================================
+       7. 環狀棋盤擲骰與順時針繞行邏輯
+       ========================================================================= */
+    function rollDice() {
+      if (gameState.isMoving || gameState.isModalOpen || gameState.currentScreen !== "screen-board") return;
+      gameState.isMoving = true;
+      const rollBtn = document.getElementById("btn-roll-dice");
+      if (rollBtn) rollBtn.disabled = true;
+
+      if (gameState.diceAnimInterval) {
+        clearInterval(gameState.diceAnimInterval);
+        gameState.diceAnimInterval = null;
+      }
+
+      playSound("dice");
+      const diceFaces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+      const diceEl = document.getElementById("dice-display");
+
+      let ticks = 0;
+      gameState.diceAnimInterval = setInterval(() => {
+        if (diceEl) diceEl.textContent = diceFaces[Math.floor(Math.random() * 6)];
+        ticks++;
+        if (ticks >= 10) {
+          clearInterval(gameState.diceAnimInterval);
+          gameState.diceAnimInterval = null;
+          const steps = Math.floor(Math.random() * 6) + 1;
+          if (diceEl) diceEl.textContent = diceFaces[steps - 1];
+          gameState.arenaHeadline = `擲出了 ${steps} 點，前進 ${steps} 格！`;
+          const titleEl = document.getElementById("board-status-title");
+          if (titleEl) titleEl.textContent = gameState.arenaHeadline;
+          movePawnClockwise(steps);
+        }
+      }, 65);
+    }
+
+    function movePawnClockwise(stepsRemaining) {
+      if (stepsRemaining <= 0) {
+        gameState.moveTimeout = setTimeout(() => {
+          gameState.moveTimeout = null;
+          handleTileLanding();
+        }, 300);
+        return;
+      }
+
+      gameState.moveTimeout = setTimeout(() => {
+        gameState.moveTimeout = null;
+        const nextPos = (gameState.position + 1) % TILE_TYPES.length;
+        // 經過起點「守護總部」時增加圈數並發放 +2 學分與 +300 分經過獎勵
+        if (nextPos === 0) {
+          gameState.lapCount++;
+          gameState.stageCredits = Math.min(TARGET_STAGE_CREDITS, gameState.stageCredits + 2);
+          gameState.score += 300;
+          updateHUD();
+        }
+        gameState.position = nextPos;
+        playSound("step");
+        renderBoardGrid();
+        movePawnClockwise(stepsRemaining - 1);
+      }, 220);
+    }
+
+    function triggerStageExamNow() {
+      if (gameState.isMoving || gameState.isModalOpen) return;
+      gameState.isMoving = true;
+      playSound("alert");
+      triggerQuizEncounter("🏆 階段晉級最終考題", false, true, "綜合守護");
+    }
+
+    function handleTileLanding() {
+      const tile = TILE_TYPES[gameState.position] || TILE_TYPES[0];
+      const cfg = STAGES_CONFIG[gameState.mode][gameState.stageIdx];
+
+      // 1. 經過或踩回起點「守護總部」且已滿 10 學分，觸發晉級考試
+      if (tile.type === "start") {
+        if (gameState.stageCredits >= cfg.reqCredits) {
+          triggerQuizEncounter("🏆 階段晉級最終考題", false, true, "綜合守護");
+        } else {
+          playSound("correct");
+          gameState.stageCredits = Math.min(TARGET_STAGE_CREDITS, gameState.stageCredits + 1);
+          gameState.score += 300;
+          updateHUD();
+          gameState.arenaHeadline = `🚩 守護總部巡邏 +1 學分 (${gameState.stageCredits}/${cfg.reqCredits})`;
+          gameState.isMoving = false;
+          renderBoardGrid();
+        }
+        return;
+      }
+
+      // 2. 113 救援站 / 社工補給站
+      if (tile.type === "heal") {
+        playSound("correct");
+        if (gameState.hp < gameState.maxHp) {
+          gameState.hp++;
+        }
+        gameState.score += 300;
+        updateHUD();
+        showCustomToast(
+          `💖 抵達【${tile.label}】！`,
+          "獲得社工與 113 專線溫暖支持，守護愛心 HP +1、積分 +300！",
+          "🎗️",
+          () => {
+            gameState.isMoving = false;
+            gameState.arenaHeadline = "能量補滿！請繼續擲骰前進";
+            renderBoardGrid();
+          }
+        );
+        return;
+      }
+
+      // 3. 紫絲帶榮譽加分格 (+2 學分 + 500 積分)
+      if (tile.type === "bonus") {
+        playSound("correct");
+        gameState.stageCredits = Math.min(TARGET_STAGE_CREDITS, gameState.stageCredits + 2);
+        gameState.score += 500;
+        updateHUD();
+        showCustomToast(
+          "🎗️ 獲得【紫絲帶榮譽獎章】！",
+          `積極推廣家庭暴力零容忍與性別平等理念，晉級學分 +2（目前 ${gameState.stageCredits}/${cfg.reqCredits} 學分）、積分 +500！`,
+          "✨",
+          () => {
+            gameState.isMoving = false;
+            if (gameState.stageCredits >= cfg.reqCredits) {
+              prepareMiniGame();
+            } else {
+              gameState.arenaHeadline = `榮譽加碼！目前 ${gameState.stageCredits}/${cfg.reqCredits} 學分`;
+              renderBoardGrid();
+            }
+          }
+        );
+        return;
+      }
+
+      // 4. 機會 / 命運格（隨機抽卡：熱心鄰居送 2 學分，或突發酸民挑釁對決！）
+      if (tile.type === "chance") {
+        const rollFate = Math.random();
+        if (rollFate < 0.35) {
+          playSound("correct");
+          gameState.stageCredits = Math.min(TARGET_STAGE_CREDITS, gameState.stageCredits + 2);
+          gameState.score += 400;
+          updateHUD();
+          showCustomToast(
+            "🎡 命運機會：熱心鄰居提供線索！",
+            `社區鄰里及時通報 113 成功阻止危機，獲得 +2 學分（目前 ${gameState.stageCredits}/${cfg.reqCredits} 學分）與 +400 積分！`,
+            "🏘️",
+            () => {
+              gameState.isMoving = false;
+              if (gameState.stageCredits >= cfg.reqCredits) {
+                prepareMiniGame();
+              } else {
+                gameState.arenaHeadline = `好運降臨！目前 ${gameState.stageCredits}/${cfg.reqCredits} 學分`;
+                renderBoardGrid();
+              }
+            }
+          );
+          return;
+        } else {
+          // 觸發突發事件問答對決 (+4 學分)
+          triggerQuizEncounter("⚡ 機會命運突發考驗", true, false, tile.category);
+          return;
+        }
+      }
+
+      // 5. 一般主題地產答題格 (+3 學分) 或 惡霸危機事件格 (+4 學分)
+      const isEvent = tile.type === "event";
+      triggerQuizEncounter(tile.label, isEvent, false, tile.category);
+    }
+
+    /* =========================================================================
+       8. 限時四選一問答與「嵌入式圍觀路人報牌」一屏免下滑系統
+       ========================================================================= */
+    function pickUniqueQuestion(preferredCategory = "") {
+      const pool = QUESTION_BANK[gameState.mode] || QUESTION_BANK.campus;
+      let unused = pool.filter(q => !gameState.usedQuestionIds.has(q.id));
+
+      // 若本模式全部題目皆已出過，安全重置已出題紀錄池
+      if (unused.length === 0) {
+        gameState.usedQuestionIds.clear();
+        unused = [...pool];
+      }
+
+      // 優先從踩到的格子相關主題中抽取未出過題目
+      let categoryMatched = unused.filter(q => preferredCategory && q.category.includes(preferredCategory));
+      const candidatePool = categoryMatched.length > 0 ? categoryMatched : unused;
+
+      const chosen = candidatePool[Math.floor(Math.random() * candidatePool.length)];
+      gameState.usedQuestionIds.add(chosen.id);
+      return chosen;
+    }
+
+    function triggerQuizEncounter(tileCategory, isEvent, isStageExam, preferredCategory = "") {
+      clearAllTimers();
+      const question = pickUniqueQuestion(preferredCategory);
+      gameState.currentQuestion = question;
+      gameState.isCurrentEvent = isEvent;
+      gameState.isStageExam = isStageExam;
+      gameState.isMoving = false;
+
+      // 設定頂部標籤與突發惡霸橫幅
+      const catBadge = document.getElementById("quiz-category-badge");
+      if (catBadge) {
+        catBadge.textContent = isStageExam
+          ? "🏆 階段晉級最終考題"
+          : `📍 ${tileCategory} • ${question.category} (+1學分)`;
+      }
+      const eventBadge = document.getElementById("quiz-event-badge");
+      const villainBanner = document.getElementById("quiz-villain-banner");
+
+      if (isEvent) {
+        playSound("alert");
+        if (eventBadge) eventBadge.classList.remove("hidden");
+        if (villainBanner) villainBanner.classList.remove("hidden");
+        const villains = VILLAIN_CAST[gameState.mode] || VILLAIN_CAST.campus;
+        const v = villains[Math.floor(Math.random() * villains.length)];
+        const vEmoji = document.getElementById("villain-emoji");
+        const vName = document.getElementById("villain-name");
+        const vQuote = document.getElementById("villain-quote");
+        if (vEmoji) vEmoji.textContent = v.emoji;
+        if (vName) vName.textContent = `⚠️ ${v.name} 跳出來干擾！`;
+        if (vQuote) vQuote.textContent = v.quote;
+      } else {
+        playSound("crowd");
+        if (eventBadge) eventBadge.classList.add("hidden");
+        if (villainBanner) villainBanner.classList.add("hidden");
+      }
+
+      // 顯示題目並重置面板狀態
+      const qTextEl = document.getElementById("quiz-question-text");
+      const expPanel = document.getElementById("quiz-explanation-panel");
+      const mainCard = document.getElementById("quiz-main-card");
+      if (qTextEl) qTextEl.textContent = question.q;
+      if (expPanel) expPanel.classList.add("hidden");
+      if (mainCard) mainCard.classList.remove("hidden");
+
+      const optionsGrid = document.getElementById("quiz-options-grid");
+      if (optionsGrid) {
+        optionsGrid.innerHTML = "";
+        const labels = ["A", "B", "C", "D"];
+
+        question.options.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.id = `opt-btn-${idx}`;
+          btn.onclick = () => submitAnswer(idx);
+          btn.className = "comic-btn quiz-option-compact bg-amber-50 hover:bg-yellow-200 text-left rounded-xl flex items-start gap-1.5 transition";
+          btn.innerHTML = `
+            <span class="bg-purple-800 text-white font-arcade text-[10px] sm:text-xs px-1.5 py-0.5 rounded shrink-0 mt-0.5">${labels[idx]}</span>
+            <span class="font-black text-gray-900">${optText}</span>
+          `;
+          optionsGrid.appendChild(btn);
+        });
+      }
+
+      // 生成緊湊型並排「圍觀群眾報牌氣泡」（直接嵌入題幹與 2x2 選項之間，一屏免下滑！）
+      generateSpectatorTips(question);
+
+      switchScreen("screen-quiz");
+      startQuizTimer();
+    }
+
+    function generateSpectatorTips(question) {
+      const labels = ["A", "B", "C", "D"];
+      const shuffledCast = [...SPECTATOR_CAST].sort(() => Math.random() - 0.5).slice(0, 4);
+      const truthIndex = Math.floor(Math.random() * 2); // 前兩位必有一位報真牌、一位報假牌
+
+      const helpfulPhrases = [
+        `選(${labels[question.ans]})才合法！`,
+        `答案絕對是(${labels[question.ans]})！`,
+        `113宣導過，選(${labels[question.ans]})！`
+      ];
+
+      const misleadingPhrases = [
+        "忍耐最省事啦！",
+        "快刪紀錄裝沒事！",
+        "家務事別報警啦！",
+        "隨便猜最長的！"
+      ];
+
+      gameState.currentSpectatorPairs = shuffledCast.map((person, idx) => {
+        const isTruth = idx === truthIndex || idx === 2;
+        const wrongOpt = (question.ans + 1 + idx) % 4;
+        const speech = isTruth
+          ? helpfulPhrases[idx % helpfulPhrases.length]
+          : `選(${labels[wrongOpt]})！${misleadingPhrases[(idx + question.ans) % misleadingPhrases.length]}`;
+        return { person, speech };
+      });
+
+      gameState.spectatorPage = 0;
+      renderSpectatorTicker();
+    }
+
+    function cycleSpectatorTips() {
+      playSound("crowd");
+      gameState.spectatorPage = (gameState.spectatorPage + 1) % 2;
+      renderSpectatorTicker();
+    }
+
+    function renderSpectatorTicker() {
+      const container = document.getElementById("spectators-container");
+      if (!container) return;
+      container.innerHTML = "";
+
+      const startIdx = gameState.spectatorPage * 2;
+      const pair = gameState.currentSpectatorPairs.slice(startIdx, startIdx + 2);
+
+      pair.forEach(({ person, speech }) => {
+        const card = document.createElement("div");
+        card.className = `${person.style} border-2 border-gray-900 rounded-lg px-2 py-1 flex items-center gap-1.5 min-w-0`;
+        card.innerHTML = `
+          <span class="text-lg sm:text-xl bg-white rounded-full w-7 h-7 flex items-center justify-center border border-gray-900 shrink-0">
+            ${person.emoji}
+          </span>
+          <div class="min-w-0 flex-1 text-left">
+            <div class="text-[10px] font-black text-gray-900 leading-none truncate">${person.name}：</div>
+            <div class="text-[11px] font-bold text-gray-800 leading-tight truncate mt-0.5">「${speech}」</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function startQuizTimer() {
+      if (gameState.timerInterval) {
+        clearInterval(gameState.timerInterval);
+        gameState.timerInterval = null;
+      }
+      gameState.timeLeft = 15;
+      const timerText = document.getElementById("quiz-timer-text");
+      const timerBar = document.getElementById("quiz-timer-bar");
+
+      if (timerText) {
+        timerText.textContent = "15";
+        timerText.classList.remove("text-red-500");
+        timerText.classList.add("text-yellow-400");
+      }
+      if (timerBar) timerBar.style.width = "100%";
+
+      gameState.timerInterval = setInterval(() => {
+        gameState.timeLeft -= 0.2;
+        const ceilSec = Math.max(0, Math.ceil(gameState.timeLeft));
+        if (timerText) timerText.textContent = ceilSec;
+        if (timerBar) timerBar.style.width = `${Math.max(0, (gameState.timeLeft / 15) * 100)}%`;
+
+        if (ceilSec <= 5 && timerText) {
+          timerText.classList.remove("text-yellow-400");
+          timerText.classList.add("text-red-500");
+        }
+
+        if (gameState.timeLeft <= 0) {
+          clearInterval(gameState.timerInterval);
+          gameState.timerInterval = null;
+          submitAnswer(-1); // 超時視同答錯
+        }
+      }, 200);
+    }
+
+    function submitAnswer(selectedIndex) {
+      if (gameState.timerInterval) {
+        clearInterval(gameState.timerInterval);
+        gameState.timerInterval = null;
+      }
+      const q = gameState.currentQuestion;
+      if (!q) return;
+      const isCorrect = selectedIndex === q.ans;
+      const labels = ["A", "B", "C", "D"];
+
+      // 鎖定所有按鈕並標示正確與錯誤顏色
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`opt-btn-${i}`);
+        if (!btn) continue;
+        btn.disabled = true;
+        btn.classList.remove("bg-amber-50", "hover:bg-yellow-200");
+        if (i === q.ans) {
+          btn.classList.add("bg-green-400", "ring-2", "ring-green-700");
+        } else if (i === selectedIndex && !isCorrect) {
+          btn.classList.add("bg-red-400");
+        } else {
+          btn.classList.add("bg-gray-200", "opacity-60");
+        }
+      }
+
+      // 計算分數、連擊、10分制晉級學分與生命值
+      let earnedCredits = 0;
+      if (isCorrect) {
+        playSound("correct");
+        gameState.combo++;
+        gameState.maxCombo = Math.max(gameState.maxCombo, gameState.combo);
+        // 答對任何題目（含一般題與突發干擾對決）皆嚴格獲得 +1 學分，集滿 10 學分晉級
+        earnedCredits = 1;
+        gameState.stageCredits = Math.min(TARGET_STAGE_CREDITS, gameState.stageCredits + earnedCredits);
+
+        const timeBonus = Math.round(Math.max(0, gameState.timeLeft) * 40);
+        const eventBonus = gameState.isCurrentEvent ? 400 : 0;
+        const gained = 600 + timeBonus + eventBonus + gameState.combo * 100;
+        gameState.score += gained;
+      } else {
+        playSound("wrong");
+        gameState.combo = 0;
+        gameState.hp = Math.max(0, gameState.hp - 1);
+        const quizScreen = document.getElementById("screen-quiz");
+        if (quizScreen) {
+          quizScreen.classList.add("animate-shake");
+          setTimeout(() => quizScreen.classList.remove("animate-shake"), 450);
+        }
+      }
+
+      updateHUD();
+
+      // 儲存作答紀錄
+      gameState.history.push({
+        q: q.q,
+        userAns: selectedIndex >= 0 ? `(${labels[selectedIndex]}) ${q.options[selectedIndex]}` : "⏰ 作答超時",
+        correctAns: `(${labels[q.ans]}) ${q.options[q.ans]}`,
+        isCorrect,
+        exp: q.exp,
+        resource: q.resource
+      });
+
+      // 答題後才展開解析面板，避免答題前佔用一屏空間
+      const expPanel = document.getElementById("quiz-explanation-panel");
+      if (expPanel) {
+        expPanel.classList.remove("hidden", "bg-green-200", "bg-red-200");
+        expPanel.classList.add(isCorrect ? "bg-green-200" : "bg-red-200");
+      }
+
+      const expIcon = document.getElementById("exp-result-icon");
+      const expTitle = document.getElementById("exp-result-title");
+      const expDetail = document.getElementById("exp-detail-text");
+      const expRes = document.getElementById("exp-resource-tag");
+
+      if (expIcon) expIcon.textContent = isCorrect ? "⭕" : "❌";
+      if (expTitle) {
+        expTitle.textContent = isCorrect
+          ? `答對獲得 +${earnedCredits} 學分（目前 ${gameState.stageCredits}/${TARGET_STAGE_CREDITS} 學分）！`
+          : (selectedIndex === -1 ? "時間到！差一點就答對了！" : "可惜答錯了！快看看正確解析：");
+      }
+      if (expDetail) expDetail.textContent = q.exp;
+      if (expRes) expRes.textContent = `📌 ${q.resource}`;
+    }
+
+    function finishQuestionAndReturnBoard() {
+      playSound("click");
+
+      // 檢查是否生命值歸零（街機經典接關機制）
+      if (gameState.hp <= 0) {
+        showCustomToast(
+          "💔 CONTINUE? 守護愛心歸零！",
+          "別氣餒！防暴知識需要不斷練習。點擊「免費投幣續關」即可補滿 5 顆愛心並解除鎖定繼續挑戰！",
+          "🪙",
+          () => {
+            playSound("coin");
+            gameState.hp = 5;
+            gameState.isMoving = false;
+            gameState.isModalOpen = false;
+            updateHUD();
+            proceedAfterQuestion();
+          },
+          () => {
+            gameState.isMoving = false;
+            gameState.isModalOpen = false;
+            showFinalResult(false);
+          },
+          "🪙 免費投幣續關",
+          "結束結算"
+        );
+        return;
+      }
+
+      proceedAfterQuestion();
+    }
+
+    function proceedAfterQuestion() {
+      const cfg = STAGES_CONFIG[gameState.mode][gameState.stageIdx];
+      gameState.isMoving = false;
+      gameState.isModalOpen = false;
+
+      // 若為晉級考題，或本階段已累積滿 10 學分，直接進入「階段晉級反應小遊戲」
+      if (gameState.isStageExam || gameState.stageCredits >= cfg.reqCredits) {
+        prepareMiniGame();
+      } else {
+        gameState.arenaHeadline = `答對累積 ${gameState.stageCredits} / ${cfg.reqCredits} 學分！`;
+        gameState.arenaSubtext = "答對一題得 1 學分，集滿 10 學分即可參加晉級考！";
+        renderBoardGrid();
+        switchScreen("screen-board");
+      }
+    }
+
+    /* =========================================================================
+       9. 關卡間反應小遊戲 (113 守護速撥挑戰 & 迷思擊破大作戰)
+       ========================================================================= */
+    let mgTimerInterval = null;
+    let mgSpawnInterval = null;
+    let mgHits = 0;
+    let mgType = "dial113"; // 輪流切換兩種街機小遊戲
+
+    function prepareMiniGame() {
+      clearAllTimers();
+      playSound("stageClear");
+      mgHits = 0;
+      mgType = gameState.stageIdx % 2 === 0 ? "dial113" : "mythSmash";
+
+      const timerEl = document.getElementById("mg-timer");
+      const hitsEl = document.getElementById("mg-hits");
+      const startBtn = document.getElementById("btn-start-mg");
+      if (timerEl) timerEl.textContent = "12";
+      if (hitsEl) hitsEl.textContent = "0";
+      if (startBtn) startBtn.classList.remove("hidden");
+
+      const titleEl = document.getElementById("mg-title");
+      const instEl = document.getElementById("mg-instruction");
+      if (mgType === "dial113") {
+        if (titleEl) titleEl.textContent = "📞 113 守護專線速撥挑戰";
+        if (instEl) instEl.textContent = "在 12 秒內，從雜訊干擾中快速點擊正確的求助號碼「113」或「110」！";
+      } else {
+        if (titleEl) titleEl.textContent = "🔨 暴力迷思擊破大作戰";
+        if (instEl) instEl.textContent = "在 12 秒內，快速點擊擊碎「檢討受害者」、「只是開玩笑」、「家務事別管」等錯誤迷思！";
+      }
+
+      const grid = document.getElementById("mg-grid");
+      if (grid) {
+        grid.innerHTML = "";
+        for (let i = 0; i < 9; i++) {
+          const slot = document.createElement("button");
+          slot.id = `mg-slot-${i}`;
+          slot.disabled = true;
+          slot.className = "comic-btn bg-indigo-900 border-indigo-400 h-20 sm:h-24 rounded-xl flex items-center justify-center text-lg sm:text-xl font-black text-indigo-300";
+          slot.textContent = "❓";
+          grid.appendChild(slot);
+        }
+      }
+
+      const footerEl = document.getElementById("mg-footer-msg");
+      if (footerEl) footerEl.textContent = "點擊下方按鈕開始反應試煉！";
+      switchScreen("screen-minigame");
+    }
+
+    function runMiniGameLoop() {
+      clearAllTimers();
+      playSound("coin");
+      const startBtn = document.getElementById("btn-start-mg");
+      if (startBtn) startBtn.classList.add("hidden");
+      let timeLeft = 12;
+      mgHits = 0;
+
+      const dialTargets = ["📞 113", "🚓 110", "🎗️ 113"];
+      const dialDecoys = ["📵 000", "🚫 假訊息", "💤 算了吧"];
+
+      const mythTargets = ["💥 檢討受害者", "💥 只是開玩笑", "💥 家務事別管"];
+      const mythSafe = ["❤️ 身體自主", "🛡️ 零容忍", "🤝 尊重界線"];
+
+      function refreshGrid() {
+        const targetIdx = Math.floor(Math.random() * 9);
+        for (let i = 0; i < 9; i++) {
+          const btn = document.getElementById(`mg-slot-${i}`);
+          if (!btn) continue;
+          btn.disabled = false;
+          const isTarget = i === targetIdx || (Math.random() < 0.25);
+
+          if (mgType === "dial113") {
+            if (isTarget) {
+              btn.textContent = dialTargets[Math.floor(Math.random() * dialTargets.length)];
+              btn.className = "comic-btn bg-yellow-300 text-gray-900 h-20 sm:h-24 rounded-xl flex items-center justify-center text-base sm:text-lg font-black";
+              btn.onclick = () => handleMgClick(btn, true);
+            } else {
+              btn.textContent = dialDecoys[Math.floor(Math.random() * dialDecoys.length)];
+              btn.className = "comic-btn bg-gray-700 text-gray-300 h-20 sm:h-24 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold";
+              btn.onclick = () => handleMgClick(btn, false);
+            }
+          } else {
+            if (isTarget) {
+              btn.textContent = mythTargets[Math.floor(Math.random() * mythTargets.length)];
+              btn.className = "comic-btn bg-red-500 text-white h-20 sm:h-24 rounded-xl flex items-center justify-center text-xs sm:text-sm font-black px-1";
+              btn.onclick = () => handleMgClick(btn, true);
+            } else {
+              btn.textContent = mythSafe[Math.floor(Math.random() * mythSafe.length)];
+              btn.className = "comic-btn bg-emerald-400 text-gray-900 h-20 sm:h-24 rounded-xl flex items-center justify-center text-xs sm:text-sm font-black px-1";
+              btn.onclick = () => handleMgClick(btn, false);
+            }
+          }
+        }
+      }
+
+      refreshGrid();
+      mgSpawnInterval = setInterval(refreshGrid, 1150);
+
+      mgTimerInterval = setInterval(() => {
+        timeLeft--;
+        const timerEl = document.getElementById("mg-timer");
+        if (timerEl) timerEl.textContent = Math.max(0, timeLeft);
+        if (timeLeft <= 0) {
+          clearAllTimers();
+          finishMiniGame();
+        }
+      }, 1000);
+    }
+
+    function handleMgClick(btn, isGood) {
+      if (!btn || btn.disabled) return;
+      btn.disabled = true;
+      if (isGood) {
+        playSound("correct");
+        mgHits++;
+        gameState.score += 250;
+        const hitsEl = document.getElementById("mg-hits");
+        if (hitsEl) hitsEl.textContent = mgHits;
+        btn.textContent = "⭕ +250";
+        btn.className = "comic-btn bg-green-400 text-gray-900 h-20 sm:h-24 rounded-xl flex items-center justify-center text-base font-black";
+      } else {
+        playSound("wrong");
+        gameState.score = Math.max(0, gameState.score - 100);
+        btn.textContent = "❌ -100";
+        btn.className = "comic-btn bg-gray-900 text-red-400 h-20 sm:h-24 rounded-xl flex items-center justify-center text-base font-black";
+      }
+      updateHUD();
+    }
+
+    function finishMiniGame() {
+      clearAllTimers();
+      playSound("stageClear");
+      const bonus = mgHits * 150;
+      gameState.score += bonus;
+      updateHUD();
+
+      const nextStageIdx = gameState.stageIdx + 1;
+      const isAllComplete = nextStageIdx >= STAGES_CONFIG[gameState.mode].length;
+
+      showCustomToast(
+        "🎉 反應試煉結束！",
+        `你成功完成了 ${mgHits} 次精準守護行動，額外獲得 ${bonus} 積分！`,
+        "⚡",
+        () => {
+          gameState.isMoving = false;
+          gameState.isModalOpen = false;
+          if (isAllComplete) {
+            showFinalResult(true);
+          } else {
+            gameState.stageIdx = nextStageIdx;
+            setupStageBoard();
+            switchScreen("screen-board");
+          }
+        }
+      );
+    }
+
+    /* =========================================================================
+       10. 結算評等與作答回顧畫面
+       ========================================================================= */
+    function showFinalResult(completedAll) {
+      clearAllTimers();
+      gameState.isMoving = false;
+      gameState.isModalOpen = false;
+      playSound("stageClear");
+      const total = gameState.history.length;
+      const correct = gameState.history.filter(h => h.isCorrect).length;
+      const accuracy = total > 0 ? correct / total : 0;
+
+      let rank = "C";
+      let rankTitle = "仍需多加修練見習生";
+      let comment = "防暴知識是一輩子的必修課，建議多翻閱右上角的「防暴手冊」再來挑戰一次喔！";
+
+      if (completedAll && accuracy >= 0.85) {
+        rank = "S";
+        rankTitle = "紫絲帶傳奇守護神";
+        comment = "太神啦！你不僅精準識破所有圍觀路人的錯誤迷思，更擁有滿分的台灣防暴與法律素養！";
+      } else if (accuracy >= 0.7) {
+        rank = "A";
+        rankTitle = "社區防暴王牌戰士";
+        comment = "表現非常優異！你已經具備保護自己與協助身邊親友遠離暴力威脅的堅強實力！";
+      } else if (accuracy >= 0.5) {
+        rank = "B";
+        rankTitle = "熱心正義守護夥伴";
+        comment = "不錯的表現！記得面對網路酸民與家務事迷思時要更加堅定立場，隨時善用 113 專線！";
+      }
+
+      document.getElementById("result-header-title").textContent = completedAll
+        ? "🏆 恭喜通關《台灣防暴委員會》！"
+        : "📋 本次守護大作戰結算報告";
+      document.getElementById("result-rank-letter").textContent = rank;
+      document.getElementById("result-rank-title").textContent = rankTitle;
+      document.getElementById("result-score").textContent = gameState.score;
+      document.getElementById("result-correct").textContent = correct;
+      document.getElementById("result-total").textContent = total;
+      document.getElementById("result-max-combo").textContent = gameState.maxCombo;
+      document.getElementById("result-comment").textContent = comment;
+
+      const reviewList = document.getElementById("result-review-list");
+      reviewList.innerHTML = "";
+
+      if (gameState.history.length === 0) {
+        reviewList.innerHTML = `<div class="text-sm text-gray-600 font-bold p-3 bg-white rounded-xl border-2 border-gray-900">本次尚未回答題目，快重新開始挑戰吧！</div>`;
+      } else {
+        gameState.history.forEach((item, index) => {
+          const card = document.createElement("div");
+          card.className = `${item.isCorrect ? "bg-green-100" : "bg-red-100"} comic-box-sm p-3 text-xs sm:text-sm`;
+          card.innerHTML = `
+            <div class="font-black text-gray-900 mb-1">
+              ${item.isCorrect ? "⭕" : "❌"} 第 ${index + 1} 題：${item.q}
+            </div>
+            <div class="font-bold text-gray-700">你的選擇：${item.userAns}</div>
+            ${!item.isCorrect ? `<div class="font-black text-green-800">正確答案：${item.correctAns}</div>` : ""}
+            <div class="mt-1.5 pt-1.5 border-t border-gray-400/50 text-gray-800 leading-relaxed">
+              💡 ${item.exp}
+            </div>
+          `;
+          reviewList.appendChild(card);
+        });
+      }
+
+      switchScreen("screen-result");
+    }
+
+    /* =========================================================================
+       11. 彈窗與輔助介面控制 (取代 alert / confirm，完整維護 isModalOpen 狀態鎖)
+       ========================================================================= */
+    function openManualModal() {
+      playSound("click");
+      gameState.isModalOpen = true;
+      const modal = document.getElementById("modal-manual");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeManualModal() {
+      playSound("click");
+      const modal = document.getElementById("modal-manual");
+      if (modal) modal.classList.add("hidden");
+      const toastModal = document.getElementById("modal-toast");
+      if (!toastModal || toastModal.classList.contains("hidden")) {
+        gameState.isModalOpen = false;
+      }
+      if (gameState.currentScreen === "screen-board") {
+        renderBoardGrid();
+      }
+    }
+
+    function showCustomToast(title, message, icon = "💬", onOk = null, onCancel = null, okText = "確定", cancelText = "取消") {
+      gameState.isModalOpen = true;
+      const modal = document.getElementById("modal-toast");
+      if (!modal) return;
+      const iconEl = document.getElementById("toast-icon");
+      const titleEl = document.getElementById("toast-title");
+      const msgEl = document.getElementById("toast-message");
+
+      if (iconEl) iconEl.textContent = icon;
+      if (titleEl) titleEl.textContent = title;
+      if (msgEl) {
+        msgEl.style.whiteSpace = "pre-line";
+        msgEl.textContent = message;
+      }
+
+      const btnOk = document.getElementById("toast-btn-ok");
+      const btnCancel = document.getElementById("toast-btn-cancel");
+
+      if (btnOk) {
+        btnOk.textContent = okText;
+        btnOk.onclick = () => {
+          modal.classList.add("hidden");
+          gameState.isModalOpen = false;
+          if (onOk) onOk();
+        };
+      }
+
+      if (btnCancel) {
+        if (onCancel) {
+          btnCancel.textContent = cancelText;
+          btnCancel.classList.remove("hidden");
+          btnCancel.onclick = () => {
+            modal.classList.add("hidden");
+            gameState.isModalOpen = false;
+            onCancel();
+          };
+        } else {
+          btnCancel.classList.add("hidden");
+        }
+      }
+
+      modal.classList.remove("hidden");
+    }
+
+    function confirmReturnTitle() {
+      playSound("click");
+      showCustomToast(
+        "🏠 返回主標題畫面？",
+        "目前的關卡進度將會重置，確定要返回標題畫面嗎？",
+        "⚠️",
+        () => returnToTitle(),
+        () => {
+          gameState.isMoving = false;
+          if (gameState.currentScreen === "screen-board") renderBoardGrid();
+        }
+      );
+    }
+
+    function returnToTitle() {
+      clearAllTimers();
+      gameState.isMoving = false;
+      gameState.isModalOpen = false;
+      switchScreen("screen-title");
+    }
+  </script>
+</body>
+</html>
