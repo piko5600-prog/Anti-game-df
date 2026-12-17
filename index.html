@@ -257,6 +257,30 @@
       padding: 7px 9px;
     }
 
+    /* 手機版文字完整顯示：允許換行，不以省略號截斷 */
+    .wrap-full-text {
+      white-space: normal !important;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      text-overflow: clip !important;
+    }
+    /* 手冊標題避免單字拆行（如「原／則」） */
+    #modal-manual h3, #modal-manual h4 {
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      line-height: 1.35;
+    }
+    @media (max-width: 639px) {
+      #modal-manual h4 { font-size: 15px; }
+      #modal-manual h3 { font-size: 15px; }
+    }
+    /* 作答後停用的換喊話按鈕 */
+    #btn-cycle-spectators:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
     /* 自訂捲軸 */
     ::-webkit-scrollbar {
       width: 8px;
@@ -425,7 +449,7 @@
           <span id="stage-badge" class="bg-purple-800 text-yellow-300 font-arcade text-[10px] sm:text-xs px-2 py-1 rounded border border-gray-900 shrink-0">
             STAGE 1/4
           </span>
-          <h2 id="stage-title" class="text-xs sm:text-base font-black text-gray-900 truncate">
+          <h2 id="stage-title" class="text-xs sm:text-base font-black text-gray-900 wrap-full-text leading-tight min-w-0">
             國小新生篇：認識身體紅綠燈
           </h2>
         </div>
@@ -445,8 +469,8 @@
       <!-- 1. 題目頂部緊湊計時條與分類 -->
       <div class="bg-gray-900 text-white comic-box-sm px-3 py-2 shrink-0">
         <div class="flex items-center justify-between gap-2 mb-1">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span id="quiz-category-badge" class="bg-cyan-400 text-gray-900 font-black text-[11px] sm:text-xs px-2 py-0.5 rounded border border-white truncate">
+          <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+            <span id="quiz-category-badge" class="bg-cyan-400 text-gray-900 font-black text-[11px] sm:text-xs px-2 py-0.5 rounded border border-white wrap-full-text leading-tight max-w-full">
               數位安全
             </span>
             <span id="quiz-event-badge" class="hidden bg-red-600 text-white font-black text-[11px] sm:text-xs px-2 py-0.5 rounded border border-yellow-300 animate-pulse shrink-0">
@@ -468,8 +492,8 @@
       <div id="quiz-villain-banner" class="hidden bg-red-100 comic-box-sm px-2.5 py-1.5 flex items-center gap-2 shrink-0 animate-pop">
         <div id="villain-emoji" class="text-2xl bg-white px-1.5 py-0.5 rounded-lg border border-gray-900 shrink-0">😈</div>
         <div class="min-w-0 flex-1">
-          <div id="villain-name" class="text-[10px] font-black text-red-700 leading-tight truncate">網路酸民突然跳出來！</div>
-          <div id="villain-quote" class="text-xs font-black text-gray-900 leading-tight line-clamp-1">「蒼蠅不叮無縫的蛋，一定是他自己愛拍才外流的啦！」</div>
+          <div id="villain-name" class="text-[10px] font-black text-red-700 leading-tight wrap-full-text">網路酸民突然跳出來！</div>
+          <div id="villain-quote" class="text-xs font-black text-gray-900 leading-tight wrap-full-text">「蒼蠅不叮無縫的蛋，一定是他自己愛拍才外流的啦！」</div>
         </div>
       </div>
 
@@ -484,7 +508,7 @@
         <div id="spectator-ticker-box" class="bg-amber-100 halftone-bg border-2 border-gray-900 rounded-xl p-1.5 sm:p-2 mb-2 shrink-0">
           <div class="flex items-center justify-between mb-1 px-0.5">
             <span class="bg-gray-900 text-yellow-300 text-[10px] font-black px-1.5 py-0.5 rounded">🗣️ 圍觀報牌（小心誤導）</span>
-            <button type="button" onclick="cycleSpectatorTips()" class="text-[10px] font-black text-purple-800 underline hover:text-purple-600">
+            <button type="button" id="btn-cycle-spectators" onclick="cycleSpectatorTips()" class="text-[10px] font-black text-purple-800 underline hover:text-purple-600 shrink-0">
               🔄 換路人喊話
             </button>
           </div>
@@ -1569,6 +1593,9 @@
       combo: 0,
       maxCombo: 0,
       usedQuestionIds: new Set(),
+      recentQuestionCategories: [], // 最近出過的題目分類，避免連續同主題
+      usedSpectatorPhrases: new Set(), // 本局已喊過的路人台詞，避免重複
+      answeredCurrentQuestion: false,
       history: [], // 記錄作答歷史供結算複習
       isMoving: false,
       isModalOpen: false,
@@ -1665,6 +1692,9 @@
         combo: 0,
         maxCombo: 0,
         usedQuestionIds: new Set(),
+        recentQuestionCategories: [],
+        usedSpectatorPhrases: new Set(),
+        answeredCurrentQuestion: false,
         history: [],
         isMoving: false,
         isModalOpen: false,
@@ -1746,12 +1776,12 @@
       arena.innerHTML = `
         <!-- 1. 階段徽章、繞行圈數與 10 分制學分進度 -->
         <div class="w-full flex items-center justify-between gap-1 bg-black/55 px-2 py-1 rounded-lg border border-purple-400/50 text-[10px] sm:text-xs shrink-0">
-          <span class="font-black text-yellow-300 truncate">STAGE ${cfg.stage}｜第 ${gameState.lapCount + 1} 圈</span>
+          <span class="font-black text-yellow-300 wrap-full-text leading-tight">STAGE ${cfg.stage}｜第 ${gameState.lapCount + 1} 圈</span>
           <span class="font-black text-cyan-300 shrink-0">${displayCredits} / ${cfg.reqCredits} 學分</span>
         </div>
 
         <!-- 2. 當前所在格子資訊條（單行不折行） -->
-        <div class="w-full bg-purple-800/80 px-2 py-0.5 rounded border border-purple-400/40 text-[10px] sm:text-xs font-bold text-white whitespace-nowrap overflow-hidden text-ellipsis shrink-0">
+        <div class="w-full bg-purple-800/80 px-2 py-0.5 rounded border border-purple-400/40 text-[10px] sm:text-xs font-bold text-white wrap-full-text leading-tight shrink-0">
           📍 ${currentTile.label}：${currentTile.desc}
         </div>
 
@@ -1766,7 +1796,7 @@
             </div>
           </div>
 
-          <div id="board-status-title" class="text-[11px] sm:text-sm font-black text-yellow-300 whitespace-nowrap overflow-hidden text-ellipsis max-w-full">
+          <div id="board-status-title" class="text-[11px] sm:text-sm font-black text-yellow-300 wrap-full-text leading-tight max-w-full">
             ${gameState.arenaHeadline}
           </div>
 
@@ -1902,14 +1932,20 @@
       // 2. 113 救援站 / 社工補給站
       if (tile.type === "heal") {
         playSound("correct");
-        if (gameState.hp < gameState.maxHp) {
+        const hpWasFull = gameState.hp >= gameState.maxHp;
+        if (!hpWasFull) {
           gameState.hp++;
         }
         gameState.score += 300;
         updateHUD();
+        gameState.arenaHeadline = hpWasFull ? "守護愛心 HP 已滿！請繼續擲骰前進" : "能量補滿！請繼續擲骰前進";
+        gameState.isModalOpen = true;
+        renderBoardGrid(); // 彈窗顯示前先同步棋盤與學分/HP 顯示
         showCustomToast(
           `💖 抵達【${tile.label}】！`,
-          "獲得社工與 113 專線溫暖支持，守護愛心 HP +1、積分 +300！",
+          hpWasFull
+            ? "獲得社工與 113 專線溫暖支持，守護愛心 HP 已滿、積分 +300！"
+            : "獲得社工與 113 專線溫暖支持，守護愛心 HP +1、積分 +300！",
           "🎗️",
           () => {
             gameState.isMoving = false;
@@ -1926,6 +1962,9 @@
         gameState.stageCredits = Math.min(TARGET_STAGE_CREDITS, gameState.stageCredits + 2);
         gameState.score += 500;
         updateHUD();
+        gameState.arenaHeadline = `榮譽加碼！目前 ${gameState.stageCredits}/${cfg.reqCredits} 學分`;
+        gameState.isModalOpen = true;
+        renderBoardGrid(); // 彈窗顯示前先同步棋盤學分
         showCustomToast(
           "🎗️ 獲得【紫絲帶榮譽獎章】！",
           `積極推廣家庭暴力零容忍與性別平等理念，晉級學分 +2（目前 ${gameState.stageCredits}/${cfg.reqCredits} 學分）、積分 +500！`,
@@ -1951,6 +1990,9 @@
           gameState.stageCredits = Math.min(TARGET_STAGE_CREDITS, gameState.stageCredits + 2);
           gameState.score += 400;
           updateHUD();
+          gameState.arenaHeadline = `好運降臨！目前 ${gameState.stageCredits}/${cfg.reqCredits} 學分`;
+          gameState.isModalOpen = true;
+          renderBoardGrid(); // 彈窗顯示前先同步棋盤學分
           showCustomToast(
             "🎡 命運機會：熱心鄰居提供線索！",
             `社區鄰里及時通報 113 成功阻止危機，獲得 +2 學分（目前 ${gameState.stageCredits}/${cfg.reqCredits} 學分）與 +400 積分！`,
@@ -1983,20 +2025,43 @@
        ========================================================================= */
     function pickUniqueQuestion(preferredCategory = "") {
       const pool = QUESTION_BANK[gameState.mode] || QUESTION_BANK.campus;
-      let unused = pool.filter(q => !gameState.usedQuestionIds.has(q.id));
+      if (!gameState.recentQuestionCategories) gameState.recentQuestionCategories = [];
+      const recentCats = gameState.recentQuestionCategories;
+      const lastCat = recentCats[recentCats.length - 1] || "";
+      const lastQuestionId = gameState.currentQuestion ? gameState.currentQuestion.id : null;
 
-      // 若本模式全部題目皆已出過，安全重置已出題紀錄池
+      // 同一局不重複：以題目 id 與題幹內容雙重去重
+      const seenContents = new Set(
+        pool.filter(q => gameState.usedQuestionIds.has(q.id)).map(q => q.q.trim())
+      );
+      let unused = pool.filter(q => !gameState.usedQuestionIds.has(q.id) && !seenContents.has(q.q.trim()));
+
+      // 題庫全部出完才重置；重置後仍避開上一題，避免立刻重複
       if (unused.length === 0) {
         gameState.usedQuestionIds.clear();
-        unused = [...pool];
+        unused = pool.filter(q => pool.length <= 1 || q.id !== lastQuestionId);
+        if (unused.length === 0) unused = [...pool];
       }
 
-      // 優先從踩到的格子相關主題中抽取未出過題目
-      let categoryMatched = unused.filter(q => preferredCategory && q.category.includes(preferredCategory));
-      const candidatePool = categoryMatched.length > 0 ? categoryMatched : unused;
+      const matchesPreferred = q => preferredCategory && q.category.includes(preferredCategory);
+      const notRecent = q => !recentCats.includes(q.category);
+      const notLast = q => q.category !== lastCat;
+
+      // 優先順序：格子主題且非近期分類 → 非近期分類 → 格子主題且非上一分類 → 非上一分類 → 全部未出
+      // 這樣既保留踩格主題感，又避免連續（甚至隔一題）出現同分類/同主題題目
+      const tiers = [
+        unused.filter(q => matchesPreferred(q) && notRecent(q)),
+        unused.filter(notRecent),
+        unused.filter(q => matchesPreferred(q) && notLast(q)),
+        unused.filter(notLast),
+        unused
+      ];
+      const candidatePool = tiers.find(t => t.length > 0) || unused;
 
       const chosen = candidatePool[Math.floor(Math.random() * candidatePool.length)];
       gameState.usedQuestionIds.add(chosen.id);
+      recentCats.push(chosen.category);
+      while (recentCats.length > 2) recentCats.shift();
       return chosen;
     }
 
@@ -2069,38 +2134,96 @@
       startQuizTimer();
     }
 
+    // 依題目分類的主題關鍵詞，讓路人喊話與當下題目情境相關
+    const SPECTATOR_TOPIC_HINTS = {
+      "身體界線": "身體界線要尊重",
+      "數位安全": "私密照不拍不傳",
+      "約會暴力": "愛不是控制",
+      "法律常識": "法律保護大家",
+      "校園防護": "校園安全要通報",
+      "網路陷阱": "網路交友要小心",
+      "情緒勒索": "情緒勒索不合理",
+      "危機應變": "遇到危機先求助",
+      "家暴防治": "家暴零容忍",
+      "兒少保護": "兒少保護要通報",
+      "跟騷法規": "跟騷是違法行為",
+      "迷思破解": "不要檢討受害者",
+      "性侵防治": "唯有說要才是要",
+      "社區防暴": "社區守望相助"
+    };
+
+    function pickUnusedSpectatorPhrase(candidates) {
+      if (!gameState.usedSpectatorPhrases) gameState.usedSpectatorPhrases = new Set();
+      const fresh = candidates.filter(c => !gameState.usedSpectatorPhrases.has(c));
+      // 組合變化夠多，正常一局不會用完；真的用完才清空重來
+      const pool = fresh.length > 0 ? fresh : candidates;
+      if (fresh.length === 0) gameState.usedSpectatorPhrases.clear();
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      gameState.usedSpectatorPhrases.add(chosen);
+      return chosen;
+    }
+
+    function buildSpectatorSpeech(question, letter, isTruth) {
+      const cat = question.category || "防暴知識";
+      const hint = SPECTATOR_TOPIC_HINTS[cat] || "防暴知識要記牢";
+      const closers = ["！", "，相信我！", "，就是這樣！", "，我很確定！", "，大家都這樣說！", "，記起來！"];
+      let templates;
+      if (isTruth) {
+        templates = [
+          `這題考${cat}：${hint}，選(${letter})`,
+          `${hint}！${cat}這題選(${letter})`,
+          `宣導說${hint}，${cat}選(${letter})`,
+          `${cat}重點：${hint}，選(${letter})`,
+          `老師教過${hint}，${cat}選(${letter})`,
+          `手冊寫${hint}，${cat}這題選(${letter})`,
+          `記得${hint}，${cat}選(${letter})`,
+          `${cat}別搞錯，${hint}，選(${letter})`
+        ];
+      } else {
+        // 假牌：一律明顯荒謬但無害的亂報，不教人隱匿、銷毀證據或忍耐不求助
+        templates = [
+          `${cat}？我猜選(${letter})，我昨天夢到的`,
+          `${cat}我不懂，選(${letter})，剛剛骰子擲的`,
+          `憑感覺選(${letter})，${cat}我閉眼睛猜的`,
+          `${cat}？選(${letter})，鄰居的貓說的`,
+          `亂喊一下選(${letter})，${cat}我數到這格的`,
+          `${cat}好難，選(${letter})，早餐吃太飽想的`,
+          `夢裡聽到選(${letter})，${cat}我亂猜的`,
+          `閉眼睛選(${letter})，${cat}別問我`
+        ];
+        closers.splice(0, closers.length, "！", "，別太認真！", "，我也不確定！", "，哈哈！", "，隨便啦！", "，亂喊的！");
+      }
+      const candidates = [];
+      templates.forEach(t => closers.forEach(c => candidates.push(t + c)));
+      return pickUnusedSpectatorPhrase(candidates);
+    }
+
+    function setSpectatorCycleEnabled(enabled) {
+      const btn = document.getElementById("btn-cycle-spectators");
+      if (btn) btn.disabled = !enabled;
+    }
+
     function generateSpectatorTips(question) {
       const labels = ["A", "B", "C", "D"];
       const shuffledCast = [...SPECTATOR_CAST].sort(() => Math.random() - 0.5).slice(0, 4);
       const truthIndex = Math.floor(Math.random() * 2); // 前兩位必有一位報真牌、一位報假牌
 
-      const helpfulPhrases = [
-        `選(${labels[question.ans]})才合法！`,
-        `答案絕對是(${labels[question.ans]})！`,
-        `113宣導過，選(${labels[question.ans]})！`
-      ];
-
-      const misleadingPhrases = [
-        "忍耐最省事啦！",
-        "快刪紀錄裝沒事！",
-        "家務事別報警啦！",
-        "隨便猜最長的！"
-      ];
-
       gameState.currentSpectatorPairs = shuffledCast.map((person, idx) => {
         const isTruth = idx === truthIndex || idx === 2;
-        const wrongOpt = (question.ans + 1 + idx) % 4;
-        const speech = isTruth
-          ? helpfulPhrases[idx % helpfulPhrases.length]
-          : `選(${labels[wrongOpt]})！${misleadingPhrases[(idx + question.ans) % misleadingPhrases.length]}`;
+        const wrongOpt = (question.ans + 1 + (idx % 3)) % 4; // 確保假牌字母永遠不是正解
+        const letter = labels[isTruth ? question.ans : wrongOpt];
+        const speech = buildSpectatorSpeech(question, letter, isTruth);
         return { person, speech };
       });
 
       gameState.spectatorPage = 0;
+      gameState.answeredCurrentQuestion = false;
+      setSpectatorCycleEnabled(true);
       renderSpectatorTicker();
     }
 
     function cycleSpectatorTips() {
+      if (gameState.answeredCurrentQuestion) return; // 作答後不可再換喊話
       playSound("crowd");
       gameState.spectatorPage = (gameState.spectatorPage + 1) % 2;
       renderSpectatorTicker();
@@ -2122,8 +2245,8 @@
             ${person.emoji}
           </span>
           <div class="min-w-0 flex-1 text-left">
-            <div class="text-[10px] font-black text-gray-900 leading-none truncate">${person.name}：</div>
-            <div class="text-[11px] font-bold text-gray-800 leading-tight truncate mt-0.5">「${speech}」</div>
+            <div class="text-[10px] font-black text-gray-900 leading-tight wrap-full-text">${person.name}：</div>
+            <div class="text-[11px] font-bold text-gray-800 leading-snug wrap-full-text mt-0.5">「${speech}」</div>
           </div>
         `;
         container.appendChild(card);
@@ -2171,7 +2294,9 @@
         gameState.timerInterval = null;
       }
       const q = gameState.currentQuestion;
-      if (!q) return;
+      if (!q || gameState.answeredCurrentQuestion) return;
+      gameState.answeredCurrentQuestion = true;
+      setSpectatorCycleEnabled(false); // 作答/逾時後停用換喊話，下一題由 generateSpectatorTips 恢復
       const isCorrect = selectedIndex === q.ans;
       const labels = ["A", "B", "C", "D"];
 
@@ -2605,6 +2730,12 @@
       clearAllTimers();
       gameState.isMoving = false;
       gameState.isModalOpen = false;
+      // 回首頁即重置頂欄，避免保留上一局分數與 HP 造成誤解
+      gameState.score = 0;
+      gameState.hp = gameState.maxHp;
+      gameState.combo = 0;
+      gameState.stageCredits = 0;
+      updateHUD();
       switchScreen("screen-title");
     }
   </script>
