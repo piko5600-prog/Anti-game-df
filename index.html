@@ -6,6 +6,10 @@
   <meta name="theme-color" content="#6B21A8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="防暴委員會" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
   <title>台灣防暴委員會：守護大作戰 (1993 懷舊街機致敬版)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -853,57 +857,19 @@
        ========================================================================= */
     let deferredPrompt = null;
 
-    (function setupSingleFilePWA() {
+    // 實體 PWA：manifest.webmanifest + sw.js（離線安裝）
+    (function setupPWA() {
       try {
-        // 動態產生 SVG 圖示轉 Data URL 供 Manifest 使用
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
-          <rect width="192" height="192" rx="36" fill="#6b21a8"/>
-          <circle cx="96" cy="96" r="76" fill="#facc15" stroke="#111827" stroke-width="8"/>
-          <text x="96" y="114" font-size="76" text-anchor="middle">🎗️</text>
-        </svg>`;
-        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
-
-        const manifestObj = {
-          name: "台灣防暴委員會：守護大作戰",
-          short_name: "防暴委員會",
-          description: "致敬1993經典街機的家庭暴力及性侵害防治教育遊戲",
-          start_url: "./",
-          display: "standalone",
-          background_color: "#1e1b4b",
-          theme_color: "#6b21a8",
-          icons: [
-            { src: iconUrl, sizes: "192x192", type: "image/svg+xml" },
-            { src: iconUrl, sizes: "512x512", type: "image/svg+xml" }
-          ]
-        };
-
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-        const manifestLink = document.createElement("link");
-        manifestLink.rel = "manifest";
-        manifestLink.href = URL.createObjectURL(manifestBlob);
-        document.head.appendChild(manifestLink);
-
-        // 註冊簡易離線快取 Service Worker
-        if ("serviceWorker" in navigator) {
-          const swCode = `
-            const CACHE_NAME = 'tw-anti-violence-arcade-v1';
-            self.addEventListener('install', (e) => self.skipWaiting());
-            self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
-            self.addEventListener('fetch', (e) => {
-              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-            });
-          `;
-          const swBlob = new Blob([swCode], { type: "application/javascript" });
-          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+          window.addEventListener("load", () => {
+            navigator.serviceWorker.register("sw.js").catch(() => {});
+          });
         }
-
         window.addEventListener("beforeinstallprompt", (e) => {
           e.preventDefault();
           deferredPrompt = e;
         });
-      } catch (err) {
-        // 忽略受限 iframe 環境中的 PWA 註冊警告
-      }
+      } catch (err) {}
     })();
 
     function triggerPwaInstall() {
