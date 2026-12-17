@@ -681,7 +681,7 @@
       </div>
       <h2 id="mg-title" class="text-2xl sm:text-3xl font-black text-yellow-300 mb-1">113 守護專線速撥挑戰</h2>
       <p id="mg-instruction" class="text-xs sm:text-sm text-cyan-200 font-bold mb-4 max-w-xl">
-        在 12 秒內，從干擾雜訊中快速點擊正確的求助號碼「113」或「110」！點錯會扣分喔！
+        在 12 秒內，從干擾雜訊中快速點擊正確的求助號碼「113」或「110」，成功至少 5 次才通過晉級！點錯會扣分喔！
       </p>
 
       <!-- 小遊戲狀態列 -->
@@ -733,6 +733,7 @@
             <div class="text-sm font-bold text-gray-700">最終積分：<span id="result-score" class="text-red-600 font-black">0</span> 分</div>
             <div class="text-sm font-bold text-gray-700">答對題數：<span id="result-correct" class="text-green-600 font-black">0</span> / <span id="result-total">0</span> 題</div>
             <div class="text-sm font-bold text-gray-700">最高連擊：<span id="result-max-combo" class="text-pink-600 font-black">0</span> COMBO</div>
+            <div class="text-sm font-bold text-gray-700">續關次數：<span id="result-continue-count" class="text-purple-700 font-black">0</span> 次</div>
           </div>
         </div>
         <p id="result-comment" class="mt-4 pt-3 border-t-2 border-dashed border-gray-300 text-xs sm:text-sm font-bold text-gray-800">
@@ -782,8 +783,8 @@
         <div class="bg-yellow-100 comic-box-sm p-3.5">
           <h4 class="font-black text-amber-900 text-base mb-1.5">🎮 遊戲晉級與學分規則</h4>
           <p class="text-xs sm:text-sm font-bold text-gray-800">
-            • 擲骰順時針繞行環狀大富翁棋盤，每答對一題（含一般題與突發干擾對決）皆可獲得 <span class="text-red-700 font-black">+1 學分</span>（連擊與突發對決另有高額積分獎勵）。<br>
-            • 每一階段集滿 <span class="text-purple-800 font-black">10 學分</span> 即可參加階段晉級考與反應小遊戲，通關全部四大階段！
+            • 擲骰順時針繞行環狀大富翁棋盤，每答對一題（含一般題與突發干擾對決）皆可獲得 <span class="text-red-700 font-black">+1 學分</span>，學分主要來自答對題目（連擊與突發對決另有高額積分獎勵）。經過或踩回起點只給積分、不給學分；紫絲帶獎章與機會命運等事件格最多 +1 學分，且每一階段事件學分上限 3 分，光靠繞圈無法集滿。<br>
+            • 每一階段集滿 <span class="text-purple-800 font-black">10 學分</span> 後參加階段晉級考，<span class="text-purple-800 font-black">晉級考答對</span>才能進入反應小遊戲；答錯或逾時學分保留，看完解析可再挑戰晉級考。反應小遊戲須在 12 秒內成功至少 <span class="text-purple-800 font-black">5 次</span>才通過晉級，未達標可重試小遊戲。通關全部四大階段！
           </p>
         </div>
 
@@ -2778,7 +2779,7 @@
       { type: "quiz", label: "校園性平", desc: "24小時法定通報", icon: "🏫", barColor: "bg-blue-600", category: "校園防護" },
       { type: "chance", label: "熱心鄰居", desc: "鄰里正義支援", icon: "🗣️", barColor: "bg-lime-500", category: "突發事件" },
       { type: "quiz", label: "保護令", desc: "通常/暫時/緊急", icon: "📜", barColor: "bg-violet-600", category: "法律常識" },
-      { type: "quiz", label: "性侵採證", desc: "保留跡證就醫", icon: "🏆", barColor: "bg-amber-500", category: "綜合守護" }
+      { type: "quiz", label: "性侵採證", desc: "保留跡證就醫", icon: "🏆", barColor: "bg-amber-500", category: "性侵防治" }
     ];
 
     let gameState = {
@@ -2805,6 +2806,10 @@
       spectatorPage: 0,
       isCurrentEvent: false,
       isStageExam: false,
+      lastAnswerCorrect: false, // 上一題是否答對（晉級考把關用）
+      stageExamPassed: false, // 本階段晉級考是否已通過（小遊戲未達標回棋盤時不需重考）
+      stageEventCredits: 0, // 本階段事件格已給學分（上限 3，避免不答題集滿）
+      continueCount: 0, // HP 歸零續關次數（結算證書註記）
       diceAnimInterval: null,
       moveTimeout: null,
       timerInterval: null,
@@ -2904,6 +2909,10 @@
         spectatorPage: 0,
         isCurrentEvent: false,
         isStageExam: false,
+        lastAnswerCorrect: false,
+        stageExamPassed: false,
+        stageEventCredits: 0,
+        continueCount: 0,
         diceAnimInterval: null,
         moveTimeout: null,
         timerInterval: null,
@@ -2921,6 +2930,8 @@
       gameState.position = 0;
       gameState.lapCount = 0;
       gameState.stageCredits = 0;
+      gameState.stageExamPassed = false;
+      gameState.stageEventCredits = 0;
       gameState.isMoving = false;
       gameState.arenaHeadline = `【${cfg.title}】開戰！`;
       gameState.arenaSubtext = cfg.subtitle;
@@ -3014,11 +3025,15 @@
             <span>🎲 擲骰前進</span>
             <span class="hidden md:inline text-[10px] bg-black/30 px-1.5 py-0.5 rounded">SPACE</span>
           </button>
-          ${canInstantPromote ? `
+          ${canInstantPromote ? (gameState.stageExamPassed ? `
+            <button onclick="prepareMiniGame()" ${gameState.isMoving || gameState.isModalOpen ? "disabled" : ""} class="comic-btn bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-black text-[11px] sm:text-sm py-1.5 sm:py-2.5 px-2.5 rounded-xl animate-pulse shrink-0">
+              ⚡ 反應試煉
+            </button>
+          ` : `
             <button onclick="triggerStageExamNow()" ${gameState.isMoving || gameState.isModalOpen ? "disabled" : ""} class="comic-btn bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-black text-[11px] sm:text-sm py-1.5 sm:py-2.5 px-2.5 rounded-xl animate-pulse shrink-0">
               🎓 參加晉級考
             </button>
-          ` : ""}
+          `) : ""}
         </div>
       `;
       board.appendChild(arena);
@@ -3089,10 +3104,9 @@
       gameState.moveTimeout = setTimeout(() => {
         gameState.moveTimeout = null;
         const nextPos = (gameState.position + 1) % TILE_TYPES.length;
-        // 經過起點「守護總部」時增加圈數並發放 +2 學分與 +300 分經過獎勵
+        // 經過起點「守護總部」時增加圈數並發放 +300 積分經過獎勵（不給學分，學分主要來自答對）
         if (nextPos === 0) {
           gameState.lapCount++;
-          gameState.stageCredits = Math.min(TARGET_STAGE_CREDITS, gameState.stageCredits + 2);
           gameState.score += 300;
           updateHUD();
         }
@@ -3107,23 +3121,42 @@
       if (gameState.isMoving || gameState.isModalOpen) return;
       gameState.isMoving = true;
       playSound("alert");
-      triggerQuizEncounter("🏆 階段晉級最終考題", false, true, "綜合守護");
+      triggerQuizEncounter("🏆 階段晉級最終考題", false, true, "");
+    }
+
+    // 事件格學分：每次最多 +1，且每階段上限 3 分，確保學分主要來自答對、全程答錯無法集滿晉級
+    const STAGE_EVENT_CREDIT_CAP = 3;
+    function grantEventCredit() {
+      if ((gameState.stageEventCredits || 0) >= STAGE_EVENT_CREDIT_CAP) return 0;
+      if (gameState.stageCredits >= TARGET_STAGE_CREDITS) return 0;
+      gameState.stageEventCredits = (gameState.stageEventCredits || 0) + 1;
+      gameState.stageCredits = Math.min(TARGET_STAGE_CREDITS, gameState.stageCredits + 1);
+      return 1;
+    }
+    // 事件格讓學分集滿時：回棋盤提示參加晉級考（答對晉級考才進反應小遊戲），不直接晉級
+    function afterEventCreditFull(cfg) {
+      gameState.arenaHeadline = gameState.stageExamPassed
+        ? "學分已集滿！點擊「⚡ 反應試煉」完成晉級！"
+        : "學分已集滿！點擊「🎓 參加晉級考」，答對才能晉級！";
+      gameState.arenaSubtext = "晉級考答錯學分保留，看完解析可再挑戰。";
+      renderBoardGrid();
     }
 
     function handleTileLanding() {
       const tile = TILE_TYPES[gameState.position] || TILE_TYPES[0];
       const cfg = STAGES_CONFIG[gameState.mode][gameState.stageIdx];
 
-      // 1. 經過或踩回起點「守護總部」且已滿 10 學分，觸發晉級考試
+      // 1. 踩回起點「守護總部」：已滿 10 學分觸發晉級考試（已通過晉級考則直接進反應試煉）；未滿只給積分不給學分
       if (tile.type === "start") {
-        if (gameState.stageCredits >= cfg.reqCredits) {
-          triggerQuizEncounter("🏆 階段晉級最終考題", false, true, "綜合守護");
+        if (gameState.stageCredits >= cfg.reqCredits && gameState.stageExamPassed) {
+          prepareMiniGame();
+        } else if (gameState.stageCredits >= cfg.reqCredits) {
+          triggerQuizEncounter("🏆 階段晉級最終考題", false, true, "");
         } else {
           playSound("correct");
-          gameState.stageCredits = Math.min(TARGET_STAGE_CREDITS, gameState.stageCredits + 1);
           gameState.score += 300;
           updateHUD();
-          gameState.arenaHeadline = `🚩 守護總部巡邏 +1 學分 (${gameState.stageCredits}/${cfg.reqCredits})`;
+          gameState.arenaHeadline = `🚩 守護總部巡邏 積分 +300（學分 ${gameState.stageCredits}/${cfg.reqCredits}，答對題目才能累積學分）`;
           gameState.isMoving = false;
           renderBoardGrid();
         }
@@ -3157,10 +3190,10 @@
         return;
       }
 
-      // 3. 紫絲帶榮譽加分格 (+2 學分 + 500 積分)
+      // 3. 紫絲帶榮譽加分格 (事件學分 +1，每階段上限 3；+500 積分)
       if (tile.type === "bonus") {
         playSound("correct");
-        gameState.stageCredits = Math.min(TARGET_STAGE_CREDITS, gameState.stageCredits + 2);
+        const granted = grantEventCredit();
         gameState.score += 500;
         updateHUD();
         gameState.arenaHeadline = `榮譽加碼！目前 ${gameState.stageCredits}/${cfg.reqCredits} 學分`;
@@ -3168,12 +3201,14 @@
         renderBoardGrid(); // 彈窗顯示前先同步棋盤學分
         showCustomToast(
           "🎗️ 獲得【紫絲帶榮譽獎章】！",
-          `積極推廣家庭暴力零容忍與性別平等理念，晉級學分 +2（目前 ${gameState.stageCredits}/${cfg.reqCredits} 學分）、積分 +500！`,
+          granted > 0
+            ? `積極推廣家庭暴力零容忍與性別平等理念，晉級學分 +1（目前 ${gameState.stageCredits}/${cfg.reqCredits} 學分）、積分 +500！`
+            : `積極推廣家庭暴力零容忍與性別平等理念，積分 +500！（本階段事件學分已達上限 ${STAGE_EVENT_CREDIT_CAP} 分，學分請靠答對題目累積，目前 ${gameState.stageCredits}/${cfg.reqCredits} 學分）`,
           "✨",
           () => {
             gameState.isMoving = false;
             if (gameState.stageCredits >= cfg.reqCredits) {
-              prepareMiniGame();
+              afterEventCreditFull(cfg);
             } else {
               gameState.arenaHeadline = `榮譽加碼！目前 ${gameState.stageCredits}/${cfg.reqCredits} 學分`;
               renderBoardGrid();
@@ -3183,12 +3218,12 @@
         return;
       }
 
-      // 4. 機會 / 命運格（隨機抽卡：熱心鄰居送 2 學分，或突發酸民挑釁對決！）
+      // 4. 機會 / 命運格（隨機抽卡：15% 熱心鄰居送 1 學分（每階段事件學分上限 3），其餘突發酸民挑釁對決答題）
       if (tile.type === "chance") {
         const rollFate = Math.random();
-        if (rollFate < 0.35) {
+        if (rollFate < 0.15) {
           playSound("correct");
-          gameState.stageCredits = Math.min(TARGET_STAGE_CREDITS, gameState.stageCredits + 2);
+          const granted = grantEventCredit();
           gameState.score += 400;
           updateHUD();
           gameState.arenaHeadline = `好運降臨！目前 ${gameState.stageCredits}/${cfg.reqCredits} 學分`;
@@ -3196,12 +3231,14 @@
           renderBoardGrid(); // 彈窗顯示前先同步棋盤學分
           showCustomToast(
             "🎡 命運機會：熱心鄰居提供線索！",
-            `社區鄰里及時通報 113 成功阻止危機，獲得 +2 學分（目前 ${gameState.stageCredits}/${cfg.reqCredits} 學分）與 +400 積分！`,
+            granted > 0
+              ? `社區鄰里及時通報 113 成功阻止危機，獲得 +1 學分（目前 ${gameState.stageCredits}/${cfg.reqCredits} 學分）與 +400 積分！`
+              : `社區鄰里及時通報 113 成功阻止危機，獲得 +400 積分！（本階段事件學分已達上限 ${STAGE_EVENT_CREDIT_CAP} 分，學分請靠答對題目累積，目前 ${gameState.stageCredits}/${cfg.reqCredits} 學分）`,
             "🏘️",
             () => {
               gameState.isMoving = false;
               if (gameState.stageCredits >= cfg.reqCredits) {
-                prepareMiniGame();
+                afterEventCreditFull(cfg);
               } else {
                 gameState.arenaHeadline = `好運降臨！目前 ${gameState.stageCredits}/${cfg.reqCredits} 學分`;
                 renderBoardGrid();
@@ -3210,13 +3247,13 @@
           );
           return;
         } else {
-          // 觸發突發事件問答對決 (+4 學分)
+          // 觸發突發事件問答對決（答對 +1 學分）
           triggerQuizEncounter("⚡ 機會命運突發考驗", true, false, tile.category);
           return;
         }
       }
 
-      // 5. 一般主題地產答題格 (+3 學分) 或 惡霸危機事件格 (+4 學分)
+      // 5. 一般主題答題格或惡霸危機事件格（答對 +1 學分）
       const isEvent = tile.type === "event";
       triggerQuizEncounter(tile.label, isEvent, false, tile.category);
     }
@@ -3224,8 +3261,30 @@
     /* =========================================================================
        8. 限時四選一問答與「嵌入式圍觀路人報牌」一屏免下滑系統
        ========================================================================= */
-    function pickUniqueQuestion(preferredCategory = "") {
+    // 階段分級：分類 → 最低出現階段（1~4）。前期以身體界線、數位安全、兒少保護、校園防護等基礎主題為主，
+    // 後期才加入約會暴力、家暴防治、跟騷法規、法律常識（保護令等）進階主題，避免國小階段抽到進階法規題。
+    const CATEGORY_MIN_STAGE = {
+      campus: {
+        "身體界線": 1, "兒少保護": 1, "校園防護": 1, "數位安全": 1, "危機應變": 1,
+        "網路陷阱": 2, "迷思破解": 2, "性侵防治": 2, "社區防暴": 2,
+        "約會暴力": 3, "情緒勒索": 3, "家暴防治": 3,
+        "法律常識": 4, "跟騷法規": 4
+      },
+      community: {
+        "社區防暴": 1, "危機應變": 1, "迷思破解": 1, "身體界線": 1, "兒少保護": 1,
+        "家暴防治": 2, "校園防護": 2, "數位安全": 2, "網路陷阱": 2,
+        "跟騷法規": 3, "性侵防治": 3, "約會暴力": 3, "情緒勒索": 3,
+        "法律常識": 4
+      }
+    };
+    function categoryMinStage(category) {
+      const map = CATEGORY_MIN_STAGE[gameState.mode] || CATEGORY_MIN_STAGE.campus;
+      return map[category] || 1;
+    }
+
+    function pickUniqueQuestion(preferredCategory = "", isStageExam = false) {
       const pool = QUESTION_BANK[gameState.mode] || QUESTION_BANK.campus;
+      const currentStage = gameState.stageIdx + 1;
       if (!gameState.recentQuestionCategories) gameState.recentQuestionCategories = [];
       const recentCats = gameState.recentQuestionCategories;
       const lastCat = recentCats[recentCats.length - 1] || "";
@@ -3244,20 +3303,33 @@
         if (unused.length === 0) unused = [...pool];
       }
 
+      // 階段分級過濾：只抽本階段（含）以前主題範圍的題目；本階段範圍題目已出完時，
+      // 才逐步放寬到下一階段主題（取最低階段的那批），避免卡死又不跳級太多。
+      let stagePool = unused.filter(q => categoryMinStage(q.category) <= currentStage);
+      if (stagePool.length === 0) {
+        const lowestNext = Math.min(...unused.map(q => categoryMinStage(q.category)));
+        stagePool = unused.filter(q => categoryMinStage(q.category) === lowestNext);
+      }
+      // 晉級考：優先從本階段新加入的主題範圍抽題（考本階段所學），沒有才用整個本階段範圍
+      if (isStageExam) {
+        const stageThemePool = stagePool.filter(q => categoryMinStage(q.category) === currentStage);
+        if (stageThemePool.length > 0) stagePool = stageThemePool;
+      }
+
       const matchesPreferred = q => preferredCategory && q.category.includes(preferredCategory);
       const notRecent = q => !recentCats.includes(q.category);
       const notLast = q => q.category !== lastCat;
 
-      // 優先順序：格子主題且非近期分類 → 非近期分類 → 格子主題且非上一分類 → 非上一分類 → 全部未出
+      // 優先順序：格子主題且非近期分類 → 非近期分類 → 格子主題且非上一分類 → 非上一分類 → 本階段範圍全部未出
       // 這樣既保留踩格主題感，又避免連續（甚至隔一題）出現同分類/同主題題目
       const tiers = [
-        unused.filter(q => matchesPreferred(q) && notRecent(q)),
-        unused.filter(notRecent),
-        unused.filter(q => matchesPreferred(q) && notLast(q)),
-        unused.filter(notLast),
-        unused
+        stagePool.filter(q => matchesPreferred(q) && notRecent(q)),
+        stagePool.filter(notRecent),
+        stagePool.filter(q => matchesPreferred(q) && notLast(q)),
+        stagePool.filter(notLast),
+        stagePool
       ];
-      const candidatePool = tiers.find(t => t.length > 0) || unused;
+      const candidatePool = tiers.find(t => t.length > 0) || stagePool;
 
       const chosen = candidatePool[Math.floor(Math.random() * candidatePool.length)];
       gameState.usedQuestionIds.add(chosen.id);
@@ -3268,7 +3340,7 @@
 
     function triggerQuizEncounter(tileCategory, isEvent, isStageExam, preferredCategory = "") {
       clearAllTimers();
-      const question = pickUniqueQuestion(preferredCategory);
+      const question = pickUniqueQuestion(preferredCategory, isStageExam);
       gameState.currentQuestion = question;
       gameState.isCurrentEvent = isEvent;
       gameState.isStageExam = isStageExam;
@@ -3407,10 +3479,12 @@
     function generateSpectatorTips(question) {
       const labels = ["A", "B", "C", "D"];
       const shuffledCast = [...SPECTATOR_CAST].sort(() => Math.random() - 0.5).slice(0, 4);
-      const truthIndex = Math.floor(Math.random() * 2); // 前兩位必有一位報真牌、一位報假牌
+      // 真假位置每題隨機洗牌：每一頁（每組顯示的 2 位路人）各自隨機一位報真牌、一位報假牌，不固定任何位置
+      const truthIdxPage1 = Math.floor(Math.random() * 2); // 0 或 1
+      const truthIdxPage2 = 2 + Math.floor(Math.random() * 2); // 2 或 3
 
       gameState.currentSpectatorPairs = shuffledCast.map((person, idx) => {
-        const isTruth = idx === truthIndex || idx === 2;
+        const isTruth = idx === truthIdxPage1 || idx === truthIdxPage2;
         const wrongOpt = (question.ans + 1 + (idx % 3)) % 4; // 確保假牌字母永遠不是正解
         const letter = labels[isTruth ? question.ans : wrongOpt];
         const speech = buildSpectatorSpeech(question, letter, isTruth);
@@ -3503,6 +3577,8 @@
       gameState.answeredCurrentQuestion = true;
       setSpectatorCycleEnabled(false); // 作答/逾時後停用換喊話，下一題由 generateSpectatorTips 恢復
       const isCorrect = selectedIndex === q.ans;
+      gameState.lastAnswerCorrect = isCorrect;
+      if (gameState.isStageExam && isCorrect) gameState.stageExamPassed = true;
       const labels = ["A", "B", "C", "D"];
 
       // 鎖定所有按鈕並標示正確與錯誤顏色
@@ -3571,9 +3647,17 @@
 
       if (expIcon) expIcon.textContent = isCorrect ? "⭕" : "❌";
       if (expTitle) {
-        expTitle.textContent = isCorrect
-          ? `答對獲得 +${earnedCredits} 學分（目前 ${gameState.stageCredits}/${TARGET_STAGE_CREDITS} 學分）！`
-          : (selectedIndex === -1 ? "時間到！差一點就答對了！" : "可惜答錯了！快看看正確解析：");
+        if (gameState.isStageExam && isCorrect) {
+          expTitle.textContent = "🎓 晉級考通過！接著挑戰反應小遊戲，成功 5 次即可晉級！";
+        } else if (gameState.isStageExam && !isCorrect) {
+          expTitle.textContent = selectedIndex === -1
+            ? "⏰ 晉級考逾時，未通過！學分保留，看完解析再試一次！"
+            : "❌ 晉級考未通過！學分保留，看完解析再試一次！";
+        } else {
+          expTitle.textContent = isCorrect
+            ? `答對獲得 +${earnedCredits} 學分（目前 ${gameState.stageCredits}/${TARGET_STAGE_CREDITS} 學分）！`
+            : (selectedIndex === -1 ? "時間到！差一點就答對了！" : "可惜答錯了！快看看正確解析：");
+        }
       }
       if (expDetail) expDetail.textContent = q.exp;
       if (expRes) expRes.textContent = `📌 ${q.resource}`;
@@ -3590,6 +3674,7 @@
           "🪙",
           () => {
             playSound("coin");
+            gameState.continueCount = (gameState.continueCount || 0) + 1;
             gameState.hp = 5;
             gameState.isMoving = false;
             gameState.isModalOpen = false;
@@ -3615,11 +3700,25 @@
       gameState.isMoving = false;
       gameState.isModalOpen = false;
 
-      // 若為晉級考題，或本階段已累積滿 10 學分，直接進入「階段晉級反應小遊戲」
-      if (gameState.isStageExam || gameState.stageCredits >= cfg.reqCredits) {
+      if (gameState.isStageExam && gameState.lastAnswerCorrect) {
+        // 晉級考答對才進入反應小遊戲
         prepareMiniGame();
+      } else if (gameState.isStageExam && !gameState.lastAnswerCorrect) {
+        // 晉級考答錯/逾時：留在本階段、學分保留，回棋盤可再挑戰晉級考
+        gameState.arenaHeadline = "晉級考未通過，學分保留！";
+        gameState.arenaSubtext = "看完解析記住重點，點擊「🎓 參加晉級考」再試一次！";
+        renderBoardGrid();
+        switchScreen("screen-board");
+      } else if (gameState.stageCredits >= cfg.reqCredits) {
+        // 一般題讓學分集滿：回棋盤參加晉級考，不直接晉級
+        gameState.arenaHeadline = gameState.stageExamPassed
+          ? "學分已集滿！點擊「⚡ 反應試煉」完成晉級！"
+          : "學分已集滿！點擊「🎓 參加晉級考」，答對才能晉級！";
+        gameState.arenaSubtext = "晉級考答錯學分保留，看完解析可再挑戰。";
+        renderBoardGrid();
+        switchScreen("screen-board");
       } else {
-        gameState.arenaHeadline = `答對累積 ${gameState.stageCredits} / ${cfg.reqCredits} 學分！`;
+        gameState.arenaHeadline = `目前累積 ${gameState.stageCredits} / ${cfg.reqCredits} 學分！`;
         gameState.arenaSubtext = "答對一題得 1 學分，集滿 10 學分即可參加晉級考！";
         renderBoardGrid();
         switchScreen("screen-board");
@@ -3633,6 +3732,7 @@
     let mgSpawnInterval = null;
     let mgHits = 0;
     let mgType = "dial113"; // 輪流切換兩種街機小遊戲
+    const MG_PASS_HITS = 5; // 反應小遊戲通過門檻：12 秒內至少成功 5 次才晉級
 
     function prepareMiniGame() {
       clearAllTimers();
@@ -3651,10 +3751,10 @@
       const instEl = document.getElementById("mg-instruction");
       if (mgType === "dial113") {
         if (titleEl) titleEl.textContent = "📞 113 守護專線速撥挑戰";
-        if (instEl) instEl.textContent = "在 12 秒內，從雜訊干擾中快速點擊正確的求助號碼「113」或「110」！";
+        if (instEl) instEl.textContent = `在 12 秒內，從雜訊干擾中快速點擊正確的求助號碼「113」或「110」，成功至少 ${MG_PASS_HITS} 次才通過晉級！`;
       } else {
         if (titleEl) titleEl.textContent = "🔨 暴力迷思擊破大作戰";
-        if (instEl) instEl.textContent = "在 12 秒內，快速點擊擊碎「檢討受害者」、「只是開玩笑」、「家務事別管」等錯誤迷思！";
+        if (instEl) instEl.textContent = `在 12 秒內，快速點擊擊碎「檢討受害者」、「只是開玩笑」、「家務事別管」等錯誤迷思，成功至少 ${MG_PASS_HITS} 次才通過晉級！`;
       }
 
       const grid = document.getElementById("mg-grid");
@@ -3671,7 +3771,7 @@
       }
 
       const footerEl = document.getElementById("mg-footer-msg");
-      if (footerEl) footerEl.textContent = "點擊下方按鈕開始反應試煉！";
+      if (footerEl) footerEl.textContent = `12 秒內成功至少 ${MG_PASS_HITS} 次才通過晉級，未達標可重試（不退學分、不退階段）。點擊下方按鈕開始反應試煉！`;
       switchScreen("screen-minigame");
     }
 
@@ -3757,6 +3857,33 @@
 
     function finishMiniGame() {
       clearAllTimers();
+
+      // 未達通過門檻：不晉級、不退學分不退階段，可重試小遊戲或先回棋盤（晉級考已通過，不需重考）
+      if (mgHits < MG_PASS_HITS) {
+        playSound("wrong");
+        showCustomToast(
+          "⚡ 反應試煉未達標！",
+          `你成功了 ${mgHits} 次，需要至少 ${MG_PASS_HITS} 次才通過晉級。學分與階段都保留，再試一次吧！`,
+          "💪",
+          () => {
+            gameState.isMoving = false;
+            gameState.isModalOpen = false;
+            prepareMiniGame();
+          },
+          () => {
+            gameState.isMoving = false;
+            gameState.isModalOpen = false;
+            gameState.arenaHeadline = "晉級考已通過，隨時可再挑戰反應試煉！";
+            gameState.arenaSubtext = `點擊「⚡ 反應試煉」，12 秒內成功至少 ${MG_PASS_HITS} 次即可晉級。`;
+            renderBoardGrid();
+            switchScreen("screen-board");
+          },
+          "🔥 再試一次",
+          "先回棋盤"
+        );
+        return;
+      }
+
       playSound("stageClear");
       const bonus = mgHits * 150;
       gameState.score += bonus;
@@ -3766,8 +3893,8 @@
       const isAllComplete = nextStageIdx >= STAGES_CONFIG[gameState.mode].length;
 
       showCustomToast(
-        "🎉 反應試煉結束！",
-        `你成功完成了 ${mgHits} 次精準守護行動，額外獲得 ${bonus} 積分！`,
+        "🎉 反應試煉通過！",
+        `你成功完成了 ${mgHits} 次精準守護行動（門檻 ${MG_PASS_HITS} 次），額外獲得 ${bonus} 積分，晉級成功！`,
         "⚡",
         () => {
           gameState.isMoving = false;
@@ -3814,8 +3941,12 @@
       }
 
       document.getElementById("result-header-title").textContent = completedAll
-        ? "🏆 恭喜通關《台灣防暴委員會》！"
+        ? (accuracy >= 0.5
+            ? "🏆 恭喜通關《台灣防暴委員會》！"
+            : "📋 完成挑戰，建議複習後再戰！")
         : "📋 本次守護大作戰結算報告";
+      const continueEl = document.getElementById("result-continue-count");
+      if (continueEl) continueEl.textContent = gameState.continueCount || 0;
       document.getElementById("result-rank-letter").textContent = rank;
       document.getElementById("result-rank-title").textContent = rankTitle;
       document.getElementById("result-score").textContent = gameState.score;
