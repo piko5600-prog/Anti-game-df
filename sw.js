@@ -1,5 +1,5 @@
 // 台灣防暴委員會：守護大作戰 — 離線快取
-const CACHE_NAME = 'tw-anti-violence-arcade-v2';
+const CACHE_NAME = 'tw-anti-violence-arcade-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,10 @@ const CORE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then(async (cache) => { await cache.addAll(CORE_ASSETS); // 外部 CDN 一併預快取，離線首次開啟版面才不會跑掉（失敗不影響安裝）
+        try { await cache.add('https://cdn.tailwindcss.com'); } catch (e) {}
+        try { await cache.add('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&display=swap'); } catch (e) {}
+      })
       .then(() => self.skipWaiting())
   );
 });
