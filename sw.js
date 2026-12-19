@@ -1,5 +1,5 @@
 // 台灣防暴委員會：守護大作戰 — 離線快取
-const CACHE_NAME = 'tw-anti-violence-arcade-v3';
+const CACHE_NAME = 'tw-anti-violence-arcade-v4';
 const CORE_ASSETS = [
   './',
   './index.html',

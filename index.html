@@ -560,9 +560,14 @@
               聚焦<span class="font-black text-rose-900">家暴防治法、跟騷法八大樣態、保護令與性侵採證</span>，擊退「家務事迷思魔人」！
             </p>
           </div>
+          <div class="flex flex-col gap-2">
           <button onclick="startGame('community')" class="comic-btn mode-cta w-full bg-rose-500 hover:bg-rose-400 text-white font-black text-sm sm:text-base py-2.5 rounded-xl flex items-center justify-center gap-1.5">
             <span>🪙 投幣進入社區篇</span>
           </button>
+          <button onclick="startEconCheck()" class="comic-btn w-full bg-amber-500 hover:bg-amber-400 text-gray-900 font-black text-sm py-2.5 rounded-xl flex items-center justify-center gap-1.5">
+            <span>💰 特別任務：經濟暴力檢核（6 題）</span>
+          </button>
+          </div>
         </div>
       </div>
 
@@ -679,6 +684,24 @@
     </section>
 
     <!-- ==================== 4. 階段晉級反應小遊戲畫面 ==================== -->
+    <!-- 特別任務：經濟暴力檢核（衛福部簡易經濟暴力檢核單改編） -->
+    <section id="screen-econ" class="hidden flex-col items-center w-full gap-2">
+      <div class="bg-amber-50 halftone-bg comic-box p-3.5 sm:p-5 w-full flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="bg-amber-500 text-gray-900 font-black text-[11px] sm:text-xs px-2 py-0.5 rounded border-2 border-gray-900">💰 特別任務・社區防暴</span>
+          <span id="econ-progress" class="font-black text-xs sm:text-sm text-gray-700"></span>
+        </div>
+        <h3 id="econ-title" class="text-lg sm:text-2xl font-black text-gray-900 leading-snug"></h3>
+        <div id="econ-body" class="text-sm sm:text-base text-gray-800 leading-relaxed"></div>
+        <div id="econ-options" class="grid grid-cols-1 gap-2"></div>
+        <div id="econ-feedback" class="hidden text-sm sm:text-base leading-relaxed"></div>
+        <div class="flex gap-2">
+          <button id="econ-next-btn" onclick="econNext()" class="hidden comic-btn flex-1 bg-rose-500 hover:bg-rose-400 text-white font-black text-sm sm:text-base py-2.5 rounded-xl">下一題 ➡</button>
+          <button onclick="exitEconCheck()" class="comic-btn bg-gray-200 hover:bg-gray-300 text-gray-800 font-black text-sm px-3.5 py-2.5 rounded-xl shrink-0">↩ 回首頁</button>
+        </div>
+      </div>
+    </section>
+
     <section id="screen-minigame" class="hidden bg-indigo-950 text-white comic-box p-4 sm:p-6 flex-col items-center text-center modal-scroll-safe">
       <div class="bg-yellow-400 text-gray-900 font-black text-xs sm:text-sm px-4 py-1 rounded-full border-2 border-gray-900 mb-2">
         ⚡ BONUS STAGE • 晉級反應試煉 ⚡
@@ -2812,7 +2835,7 @@
        ========================================================================= */
     function switchScreen(screenId) {
       gameState.currentScreen = screenId;
-      const screens = ["screen-title", "screen-board", "screen-quiz", "screen-minigame", "screen-result"];
+      const screens = ["screen-title", "screen-board", "screen-quiz", "screen-minigame", "screen-result", "screen-econ"];
       screens.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -2846,6 +2869,174 @@
           comboBadge.classList.add("hidden");
         }
       }
+    }
+
+    // ==================== 特別任務：經濟暴力檢核（衛福部 115/12/2 公布・簡易經濟暴力檢核單改編） ====================
+    const ECON_QUESTIONS = [
+      {
+        id: "e1", category: "經濟暴力檢核",
+        q: "阿美姐的薪水一入帳，先生就要求她全數轉到自己帳戶「統一保管」。阿美姐買一杯咖啡、幫媽媽買藥，都要先傳訊息等他回「可以」才能花，回覆慢了還會被責罵。依衛福部「簡易經濟暴力檢核單」，下列判斷何者正確？",
+        options: [
+          "夫妻本來就該由一個人管錢，這只是理財分工，不算暴力",
+          "符合檢核單的「需經過配偶或伴侶同意才可以用錢」，屬於經濟暴力樣態",
+          "只要先生沒有動手打人，就不可能是家庭暴力",
+          "阿美姐應該把錢藏起來花，騙過去就沒事了"
+        ],
+        ans: 1,
+        exp: "經濟暴力不一定伴隨肢體傷害。衛福部檢核單第 1 項正是「需經過配偶或伴侶的同意，您才可以用錢」，也是調查中最常見的經濟暴力樣態（占 44.8%）。在違反意願、讓人不舒服的情況下控制用錢，就是剝奪經濟自主。",
+        resource: "自我檢核：衛福部簡易經濟暴力檢核單・求助：113 保護專線"
+      },
+      {
+        id: "e2", category: "經濟暴力檢核",
+        q: "小君的提款卡和存摺都被伴侶收走「保管」，她身上從不留現金。孩子發燒要去掛號、自己要買衛生用品，都得開口要錢，還常被回一句「反正你也用不到錢」。下列判斷何者正確？",
+        options: [
+          "伴侶是怕她亂花錢，這是為她好",
+          "沒有現金比較安全，這不算什麼問題",
+          "符合檢核單的「不讓你取得金錢或是日常生活必需品」，屬於經濟暴力樣態",
+          "她可以趁伴侶睡覺時把卡偷回來，從此不再告訴對方"
+        ],
+        ans: 2,
+        exp: "檢核單第 2 項是「不讓你取得金錢或是日常生活必需品」，在調查中占 32.2%。連就醫、購買生活必需品的錢都被切斷，會讓人逐漸失去獨立生活的能力，這正是經濟控制的手段之一。",
+        resource: "自我檢核：衛福部簡易經濟暴力檢核單・求助：113 保護專線"
+      },
+      {
+        id: "e3", category: "經濟暴力檢核",
+        q: "阿哲收入穩定，卻堅持房租、水電和菜錢全部由兼職的太太負擔，還說「你賺的錢本來就該拿來養家」，自己的薪水則拿去買名錶、出國旅遊。下列判斷何者正確？",
+        options: [
+          "符合檢核單的「有錢但拒絕給您足以負擔家庭開支的費用」，屬於經濟暴力樣態",
+          "先生願意讓太太工作，已經很開明了，不算暴力",
+          "只要太太還付得出來，就沒有問題",
+          "這只是夫妻價值觀不同，外人不要多管"
+        ],
+        ans: 0,
+        exp: "檢核單第 3 項是「有錢但拒絕給您足以負擔家庭開支的費用」，調查中占 42.3%，是第二常見的樣態。有能力卻拒絕分擔家庭開支、把經濟重擔全壓在伴侶身上，同樣是經濟暴力。",
+        resource: "自我檢核：衛福部簡易經濟暴力檢核單・求助：113 保護專線"
+      },
+      {
+        id: "e4", category: "經濟暴力檢核",
+        q: "美玲在餐廳工作，伴侶常打電話到店裡大罵、假日故意藏起她的制服和機車鑰匙，害她遲到被扣薪，還放話要她乾脆辭職「在家顧小孩就好」。下列判斷何者正確？",
+        options: [
+          "伴侶只是太愛她、怕她太累，這是關心",
+          "工作和家庭本來就難兩全，她辭職最省事",
+          "符合檢核單的「設法不讓您去工作」，屬於經濟暴力樣態",
+          "她應該請老闆出面，把伴侶趕出餐廳就好"
+        ],
+        ans: 2,
+        exp: "檢核單第 4 項是「設法不讓您去工作」。用騷擾、破壞、施壓等手段讓伴侶丟掉工作或收入來源，目的是讓對方在經濟上只能依賴自己，是典型的經濟控制。",
+        resource: "自我檢核：衛福部簡易經濟暴力檢核單・求助：113 保護專線"
+      },
+      {
+        id: "e5", category: "經濟暴力檢核",
+        q: "家裡換車、買保險、辦貸款，全是先生簽完約才告訴太太。太太想問家裡到底有多少存款、欠多少錢，就被回「女人懂什麼，管好廚房就好」。下列判斷何者正確？",
+        options: [
+          "先生比較懂理財，太太不用知道也沒關係",
+          "符合檢核單的「拒絕讓您參與家中的經濟決策」，屬於經濟暴力樣態",
+          "只要家裡沒破產，就不算問題",
+          "太太應該自己也去辦一張信用卡瞞著先生花"
+        ],
+        ans: 1,
+        exp: "檢核單第 5 項是「拒絕讓您參與家中的經濟決策」。把伴侶排除在家庭財務資訊與決策之外，讓對方對家裡的錢完全狀況外，也會剝奪經濟自主與安全感。",
+        resource: "自我檢核：衛福部簡易經濟暴力檢核單・求助：113 保護專線"
+      },
+      {
+        id: "e6", category: "經濟暴力檢核",
+        q: "小芬收到銀行簡訊，才發現自己的信用卡被伴侶盜刷了一筆遊戲點數；這幾個月皮包裡的現金也常常短少，後來才知道伴侶還偷拿過她母親放在抽屜的錢。下列判斷何者正確？",
+        options: [
+          "都是一家人，錢拿了就拿了，算清楚太傷感情",
+          "她應該也去刷爆對方的卡，互相抵銷",
+          "符合檢核單的「盜用您的 ATM 卡、信用卡或偷取您或家人/朋友的錢或財物」，屬於經濟暴力樣態",
+          "只要金額不大，就不用放在心上"
+        ],
+        ans: 2,
+        exp: "檢核單第 6 項正是「盜用您的 ATM 卡、信用卡或偷取您或家人/朋友的錢或財物」。未經同意使用或偷取伴侶及家人的金錢財物，不只是經濟暴力，也可能涉及刑事責任。",
+        resource: "自我檢核：衛福部簡易經濟暴力檢核單・求助：113 保護專線"
+      }
+    ];
+    let econState = null;
+    function startEconCheck() {
+      try { clearAllTimers(); } catch (e) {}
+      try { playSound("coin"); } catch (e) {}
+      econState = { step: 0, score: 0, answered: false };
+      switchScreen("screen-econ");
+      renderEcon();
+    }
+    function exitEconCheck() {
+      econState = null;
+      switchScreen("screen-title");
+    }
+    function renderEcon() {
+      if (!econState) return;
+      const titleEl = document.getElementById("econ-title");
+      const bodyEl = document.getElementById("econ-body");
+      const optEl = document.getElementById("econ-options");
+      const fbEl = document.getElementById("econ-feedback");
+      const progEl = document.getElementById("econ-progress");
+      const nextBtn = document.getElementById("econ-next-btn");
+      fbEl.classList.add("hidden");
+      fbEl.innerHTML = "";
+      nextBtn.classList.add("hidden");
+      optEl.innerHTML = "";
+      if (econState.step === 0) {
+        progEl.textContent = "任務說明";
+        titleEl.textContent = "💰 經濟暴力檢核・特別任務";
+        bodyEl.innerHTML = "衛生福利部 115 年 12 月 2 日公布第 3 次「臺灣婦女遭受親密關係暴力調查報告」：<b>經濟暴力終生盛行率 6.57%，首度高於肢體暴力的 5.71%</b>。<br><br>「控制不是愛。」下面 6 個情境改編自衛福部「簡易經濟暴力檢核單」，請陪主角一起判斷：這些行為，算不算經濟暴力？";
+        const b = document.createElement("button");
+        b.className = "comic-btn w-full bg-amber-500 hover:bg-amber-400 text-gray-900 font-black text-base py-3 rounded-xl";
+        b.textContent = "▶ 開始檢核（共 6 題）";
+        b.onclick = () => { econState.step = 1; renderEcon(); };
+        optEl.appendChild(b);
+        return;
+      }
+      if (econState.step > ECON_QUESTIONS.length) {
+        progEl.textContent = "檢核完成";
+        titleEl.textContent = "🏁 檢核完成";
+        const s = econState.score;
+        bodyEl.innerHTML = `你答對了 <b>${s} / ${ECON_QUESTIONS.length}</b> 題。${s === ECON_QUESTIONS.length ? "太厲害了，你已經能一眼看穿經濟控制！" : "沒關係，認識經濟暴力就是保護自己與親友的第一步。"}<br><br><b>衛福部提醒：</b>檢核單 6 項中，只要有 <b>1 項以上</b>是「有」或「曾有」：<br>① 把遭遇的<b>事件與情境記錄</b>下來<br>② <b>留意自身安全</b>狀況<br>③ 撥打 <b>113 保護專線</b>，或尋求專業協助<br><br>控制不是愛——健康的親密關係建立在尊重、平等與自主之上。若發現親友或鄰里有類似情形，也可以協助撥打 113 通報，一起守護社區。<br><br><span class="text-xs text-gray-500">資料來源：衛生福利部 115 年 12 月 2 日「第 3 次臺灣婦女遭受親密關係暴力調查報告」；經濟暴力終生盛行率 6.57%、肢體暴力 5.71%。</span>`;
+        const again = document.createElement("button");
+        again.className = "comic-btn w-full bg-rose-500 hover:bg-rose-400 text-white font-black text-base py-3 rounded-xl";
+        again.textContent = "🔄 再玩一次";
+        again.onclick = () => startEconCheck();
+        optEl.appendChild(again);
+        return;
+      }
+      const q = ECON_QUESTIONS[econState.step - 1];
+      progEl.textContent = `第 ${econState.step} / ${ECON_QUESTIONS.length} 題`;
+      titleEl.textContent = `情境 ${econState.step}：${q.category}`;
+      bodyEl.textContent = q.q;
+      q.options.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "comic-btn w-full bg-white hover:bg-amber-100 text-gray-900 font-black text-sm sm:text-base py-2.5 px-3 rounded-xl text-left";
+        b.textContent = `${"ABCD"[i]}. ${opt}`;
+        b.onclick = () => econAnswer(i);
+        optEl.appendChild(b);
+      });
+    }
+    function econAnswer(i) {
+      if (!econState || econState.answered) return;
+      econState.answered = true;
+      const q = ECON_QUESTIONS[econState.step - 1];
+      const correct = i === q.ans;
+      if (correct) econState.score += 1;
+      try { playSound(correct ? "correct" : "wrong"); } catch (e) {}
+      const optEl = document.getElementById("econ-options");
+      [...optEl.children].forEach((b, bi) => {
+        b.disabled = true;
+        if (bi === q.ans) b.classList.add("!bg-green-400");
+        else if (bi === i) b.classList.add("!bg-red-300");
+        b.classList.add("opacity-90");
+      });
+      const fbEl = document.getElementById("econ-feedback");
+      fbEl.className = `text-sm sm:text-base leading-relaxed rounded-xl border-2 border-gray-900 p-3 ${correct ? "bg-green-100" : "bg-red-100"}`;
+      fbEl.innerHTML = `<b>${correct ? "⭕ 答對了！" : "❌ 答錯了，正確判斷如下："}</b><br>${q.exp}<br><span class="text-xs font-bold text-gray-600">${q.resource}</span>`;
+      const nextBtn = document.getElementById("econ-next-btn");
+      nextBtn.textContent = econState.step >= ECON_QUESTIONS.length ? "🏁 看檢核結果" : "下一題 ➡";
+      nextBtn.classList.remove("hidden");
+    }
+    function econNext() {
+      if (!econState || !econState.answered) return;
+      econState.step += 1;
+      econState.answered = false;
+      renderEcon();
     }
 
     function startGame(mode) {
